@@ -222,6 +222,10 @@ def test_diagnostic_filter(client):
 # --------------------------------------------------
 
 def test_navigation_request(client):
+    """
+    Navigation requests must be denied until a trusted
+    driver-confirmation mechanism is implemented.
+    """
 
     response = client.post(
         "/vehicle/navigation/request",
@@ -230,14 +234,15 @@ def test_navigation_request(client):
         },
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 403
 
     result = response.json()
 
-    assert result["success"] is True
-    assert result["requested_destination"] == "Hyderabad Airport"
-    assert result["navigation_active"] is False
+    assert result["detail"]["error"] == "POLICY_DENIED"
+    assert result["detail"]["requires_confirmation"] is True
 
+    # The denied request must not modify vehicle state.
+    assert main.vehicle.requested_destination is None
     assert main.vehicle.current_destination is None
 
 
