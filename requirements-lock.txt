@@ -17,6 +17,7 @@ httpcore==1.0.9
 httptools==0.9.0
 httpx==0.29.0
 idna==3.21
+iniconfig==2.3.1
 Jinja2==3.1.6
 joserfc==1.8.0
 jsonpath-ng==1.17.0
@@ -36,6 +37,7 @@ pandas==2.3.3
 pkce==1.0.3
 pkginfo==1.13.3
 platformdirs==4.14.9
+pluggy==1.7.0
 protobuf==7.36.2
 pycparser==3.12
 pydantic==2.14.4
@@ -43,6 +45,7 @@ pydantic_core==2.50.5
 Pygments==2.21.0
 PyJWT==2.15.1
 pymilvus==2.6.9
+pytest==9.2.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4
 python-multipart==0.0.34
