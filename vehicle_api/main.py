@@ -17,6 +17,8 @@ from fastapi import FastAPI, HTTPException
 
 from vehicle_twin.vehicle_state import VehicleState
 from policy.policy_engine import VehiclePolicyEngine
+from audit.audit_logger import VehicleAuditLogger
+from execution.command_executor import VehicleCommandExecutor
 
 from vehicle_api.schemas import (
     GetVehicleStatusRequest,
@@ -40,6 +42,9 @@ app = FastAPI(
 # State resets when the server restarts.
 vehicle = VehicleState()
 policy_engine = VehiclePolicyEngine()
+audit_logger = VehicleAuditLogger(
+    "logs/vehicle_api_audit.jsonl"
+)
 
 def authorize_tool(
     tool_name: str,
@@ -114,22 +119,51 @@ def get_climate_state(request: GetClimateStateRequest):
 
 @app.post("/vehicle/climate/temperature")
 def set_cabin_temperature(request: SetCabinTemperatureRequest):
+    """
+    Execute, verify, and audit a simulated climate command.
 
-    authorize_tool(
+    The executor performs policy authorization internally.
+    """
+    # Ensure the executor uses the current API vehicle instance
+    executor = VehicleCommandExecutor(
+        vehicle=vehicle,
+        policy_engine=policy_engine,
+        audit_logger=audit_logger,
+    )
+
+    result = executor.execute(
         tool_name="set_cabin_temperature",
         arguments=request.model_dump(mode="json"),
     )
 
-    try:
-        return vehicle.set_cabin_temperature(
-            request.target_celsius
+    if not result.success:
+
+        if result.execution_status == "DENIED":
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "error": "POLICY_DENIED",
+                    "message": result.message,
+                    "command_id": result.command_id,
+                },
+            )
+
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "error": "COMMAND_EXECUTION_FAILED",
+                "message": result.message,
+                "command_id": result.command_id,
+            },
         )
 
-    except (TypeError, ValueError) as error:
-        raise HTTPException(
-            status_code=422,
-            detail=str(error),
-        ) from error
+    return {
+        "success": result.success,
+        "command_id": result.command_id,
+        "execution_status": result.execution_status,
+        "verification_status": result.verification_status,
+        "message": result.message,
+    }
 
 
 @app.post("/vehicle/diagnostics")

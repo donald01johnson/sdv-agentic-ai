@@ -14,17 +14,28 @@ from fastapi.testclient import TestClient
 
 from vehicle_api import main
 from vehicle_twin.vehicle_state import VehicleState
-
+from audit.audit_logger import VehicleAuditLogger
 
 @pytest.fixture
-def client():
+def client(tmp_path, monkeypatch):
     """
-    Reset simulated vehicle state before every test.
+    Create an isolated vehicle and audit logger
+    for each API integration test.
 
-    This prevents tests from affecting one another.
+    No test records are written to runtime logs.
     """
 
     main.vehicle = VehicleState()
+
+    test_audit_logger = VehicleAuditLogger(
+        str(tmp_path / "vehicle_api_test_audit.jsonl")
+    )
+
+    monkeypatch.setattr(
+        main,
+        "audit_logger",
+        test_audit_logger,
+    )
 
     with TestClient(main.app) as test_client:
         yield test_client
@@ -116,6 +127,16 @@ def test_invalid_climate_zone(client):
 # --------------------------------------------------
 
 def test_temperature_update(client):
+    """
+    Verify policy-controlled climate execution.
+
+    The API must:
+    1. Accept a permitted request.
+    2. Return a command ID.
+    3. Report successful execution.
+    4. Report verified readback.
+    5. Update the simulator's target temperature.
+    """
 
     response = client.post(
         "/vehicle/climate/temperature",
@@ -130,8 +151,12 @@ def test_temperature_update(client):
     result = response.json()
 
     assert result["success"] is True
-    assert result["previous_target"] == 22.0
-    assert result["new_target"] == 23.0
+
+    assert isinstance(result["command_id"], str)
+    assert len(result["command_id"]) > 0
+
+    assert result["execution_status"] == "SUCCESS"
+    assert result["verification_status"] == "VERIFIED"
 
     # Verify the updated state through the API.
     readback = client.post(
@@ -140,8 +165,13 @@ def test_temperature_update(client):
     )
 
     assert readback.status_code == 200
-    assert readback.json()["target_temperature"] == 23.0
 
+    climate = readback.json()
+
+    assert climate["target_temperature"] == 23.0
+
+    # The simulated actual cabin temperature is unchanged.
+    assert climate["cabin_temperature"] == 24.0
 
 @pytest.mark.parametrize(
     "temperature",

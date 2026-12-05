@@ -17,18 +17,31 @@ from fastapi.testclient import TestClient
 
 from vehicle_api import main
 from vehicle_twin.vehicle_state import VehicleState
+from audit.audit_logger import VehicleAuditLogger
 
 
 @pytest.fixture
-def client():
+def client(tmp_path, monkeypatch):
     """
-    Reset vehicle state before each test.
+    Isolate simulator state and audit logs
+    for every policy enforcement test.
     """
 
     main.vehicle = VehicleState()
 
+    test_audit_logger = VehicleAuditLogger(
+        str(tmp_path / "policy_test_audit.jsonl")
+    )
+
+    monkeypatch.setattr(
+        main,
+        "audit_logger",
+        test_audit_logger,
+    )
+
     with TestClient(main.app) as test_client:
         yield test_client
+
 
 
 # ============================================================
