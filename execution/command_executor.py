@@ -26,6 +26,7 @@ from vehicle_api.schemas import SetCabinTemperatureRequest
 from policy.policy_engine import VehiclePolicyEngine
 
 from audit.audit_logger import VehicleAuditLogger
+from policy.rate_limiter import ClimateRateLimiter
 
 
 @dataclass
@@ -47,10 +48,16 @@ class VehicleCommandExecutor:
         vehicle: VehicleState,
         policy_engine: VehiclePolicyEngine,
         audit_logger: VehicleAuditLogger,
+        rate_limiter: ClimateRateLimiter | None = None,
     ):
         self.vehicle = vehicle
         self.policy_engine = policy_engine
         self.audit_logger = audit_logger
+        self.rate_limiter = (
+            rate_limiter
+            if rate_limiter is not None
+            else ClimateRateLimiter(min_interval=2.0)
+        )
 
     def execute(
         self,
@@ -58,15 +65,24 @@ class VehicleCommandExecutor:
         arguments: dict[str, Any],
     ) -> CommandResult:
         """
-        Execute a vehicle command.
+        Execute a command under the shared rate-limiter lock.
 
-        Processing:
-        1. Validate tool and arguments.
-        2. Evaluate policy.
-        3. Execute approved operation.
-        4. Verify resulting state.
-        5. Write audit record.
+        This serializes command execution for all executors
+        sharing the same ClimateRateLimiter instance.
         """
+
+        with self.rate_limiter.lock:
+            return self._execute_locked(
+                tool_name=tool_name,
+                arguments=arguments,
+            )
+
+
+    def _execute_locked(
+        self,
+        tool_name: str,
+        arguments: dict[str, Any],
+    ) -> CommandResult:
 
         command_id = (
             self.audit_logger.generate_command_id()
@@ -140,6 +156,31 @@ class VehicleCommandExecutor:
             )
 
         # --------------------------------------------------
+        # Rate-limit approved climate commands
+        # --------------------------------------------------
+
+        allowed, retry_after = self.rate_limiter.check()
+
+        if not allowed:
+            return self._record_result(
+                command_id=command_id,
+                tool_name=tool_name,
+                arguments=request.model_dump(mode="json"),
+                policy_allowed=False,
+                policy_reason="Climate command rate limit exceeded.",
+                execution_status="DENIED",
+                verification_status="NOT_APPLICABLE",
+                success=False,
+                message=(
+                    f"Rate limit exceeded. "
+                    f"Retry after {retry_after:.2f} seconds."
+                ),
+                details={
+                    "retry_after_seconds": retry_after,
+                },
+            )
+
+        # --------------------------------------------------
         # Capture state before execution
         # --------------------------------------------------
 
@@ -157,8 +198,7 @@ class VehicleCommandExecutor:
                 request.target_celsius
             )
 
-        except (TypeError, ValueError) as error:
-
+        except Exception as error:
             return self._record_result(
                 command_id=command_id,
                 tool_name=tool_name,
@@ -168,20 +208,47 @@ class VehicleCommandExecutor:
                 execution_status="FAILED",
                 verification_status="NOT_VERIFIED",
                 success=False,
-                message=str(error),
+                message=(
+                    "Vehicle command execution failed: "
+                    f"{type(error).__name__}"
+                ),
+                details={
+                    "failure_stage": "execution",
+                    "error_type": type(error).__name__,
+                },
             )
 
         # --------------------------------------------------
         # Verify state through readback
         # --------------------------------------------------
 
-        climate_state = (
-            self.vehicle.get_climate_state()
-        )
+        try:
+            climate_state = self.vehicle.get_climate_state()
 
-        actual_target = climate_state[
-            "target_temperature"
-        ]
+            actual_target = climate_state[
+                "target_temperature"
+            ]
+
+        except Exception as error:
+            return self._record_result(
+                command_id=command_id,
+                tool_name=tool_name,
+                arguments=request.model_dump(mode="json"),
+                policy_allowed=True,
+                policy_reason=decision.reason,
+                execution_status="FAILED",
+                verification_status="NOT_VERIFIED",
+                success=False,
+                message=(
+                    "Vehicle state readback failed: "
+                    f"{type(error).__name__}"
+                ),
+                details={
+                    "failure_stage": "readback",
+                    "error_type": type(error).__name__,
+                },
+            )
+
 
         verified = (
             actual_target == request.target_celsius
@@ -195,6 +262,7 @@ class VehicleCommandExecutor:
 
             execution_status = "SUCCESS"
             verification_status = "VERIFIED"
+            self.rate_limiter.record_success()
 
             message = (
                 "Cabin temperature target updated "
@@ -260,7 +328,37 @@ class VehicleCommandExecutor:
         # Ensure the audit record uses the same command ID.
         record.command_id = command_id
 
-        self.audit_logger.write_record(record)
+        # --------------------------------------------------
+        # Persist the audit record
+        # --------------------------------------------------
+
+        try:
+            self.audit_logger.write_record(record)
+
+        except OSError as error:
+            # Audit persistence failed.
+            #
+            # The vehicle command may already have executed.
+            # Preserve the verification result instead of
+            # incorrectly claiming that readback failed.
+
+            return CommandResult(
+                command_id=command_id,
+                success=False,
+                execution_status="AUDIT_FAILED",
+                verification_status=verification_status,
+                message=(
+                    "Audit persistence failed. "
+                    "Vehicle execution outcome: "
+                    f"{execution_status}. "
+                    "Error type: "
+                    f"{type(error).__name__}."
+                ),
+            )
+
+        # --------------------------------------------------
+        # Return the normal command result
+        # --------------------------------------------------
 
         return CommandResult(
             command_id=command_id,

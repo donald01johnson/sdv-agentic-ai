@@ -17,6 +17,7 @@ from fastapi import FastAPI, HTTPException
 
 from vehicle_twin.vehicle_state import VehicleState
 from policy.policy_engine import VehiclePolicyEngine
+from policy.rate_limiter import ClimateRateLimiter
 from audit.audit_logger import VehicleAuditLogger
 from execution.command_executor import VehicleCommandExecutor
 
@@ -42,6 +43,9 @@ app = FastAPI(
 # State resets when the server restarts.
 vehicle = VehicleState()
 policy_engine = VehiclePolicyEngine()
+climate_rate_limiter = ClimateRateLimiter(
+    min_interval=2.0
+)
 audit_logger = VehicleAuditLogger(
     "logs/vehicle_api_audit.jsonl"
 )
@@ -129,6 +133,7 @@ def set_cabin_temperature(request: SetCabinTemperatureRequest):
         vehicle=vehicle,
         policy_engine=policy_engine,
         audit_logger=audit_logger,
+        rate_limiter=climate_rate_limiter,
     )
 
     result = executor.execute(

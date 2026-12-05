@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 from vehicle_api import main
 from vehicle_twin.vehicle_state import VehicleState
 from audit.audit_logger import VehicleAuditLogger
+from policy.rate_limiter import ClimateRateLimiter
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
@@ -26,6 +27,11 @@ def client(tmp_path, monkeypatch):
     """
 
     main.vehicle = VehicleState()
+    monkeypatch.setattr(
+        main,
+        "climate_rate_limiter",
+        ClimateRateLimiter(min_interval=2.0),
+    )
 
     test_audit_logger = VehicleAuditLogger(
         str(tmp_path / "vehicle_api_test_audit.jsonl")
