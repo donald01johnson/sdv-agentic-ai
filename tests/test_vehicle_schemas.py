@@ -206,3 +206,53 @@ def test_temperature_json_schema():
     assert schema["properties"]["target_celsius"]["maximum"] == 28.0
 
     assert schema["additionalProperties"] is False
+
+
+@pytest.mark.parametrize(
+    "alert_id",
+    [
+        "None",
+        "none",
+        "NONE",
+        "null",
+        "NULL",
+        "all",
+        "ALL",
+        " None ",
+        " all ",
+    ],
+)
+def test_diagnostic_placeholder_identifiers_rejected(alert_id):
+    """
+    Reserved placeholder strings must not be interpreted
+    as actual diagnostic alert identifiers.
+    """
+
+    with pytest.raises(ValidationError):
+        GetDiagnosticSummaryRequest(
+            alert_id=alert_id
+        )
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {},
+        {"alert_id": None},
+        {"alert_id": "LOW_TIRE_PRESSURE"},
+        {"alert_id": "BATTERY_SERVICE_REQUIRED"},
+    ],
+)
+def test_valid_diagnostic_identifiers(arguments):
+    """
+    Omitted, null, and valid diagnostic identifiers
+    must remain supported.
+    """
+
+    request = GetDiagnosticSummaryRequest.model_validate(
+        arguments
+    )
+
+    expected = arguments.get("alert_id")
+
+    assert request.alert_id == expected

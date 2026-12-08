@@ -62,3 +62,53 @@ Primary technologies:
 Phase 2: NVIDIA Nemotron model selection and structured tool calling.
 
 Initially, the AI will propose vehicle commands without executing them.
+
+## Decision D8: Diagnostic Identifier Validation
+
+**Status:** Accepted for simulated prototype
+
+**Recorded:** 08 December 2026
+
+### Problem
+
+During Phase 2 Nemotron evaluation, Lightning generated
+the string "None" instead of JSON null for a general
+diagnostic query.
+
+The original Pydantic schema accepted this string,
+although it did not represent the intended request.
+
+### Decision
+
+The diagnostic request schema rejects the following
+reserved placeholder strings:
+
+- None
+- null
+- all
+
+Validation is case-insensitive and ignores surrounding
+whitespace.
+
+To request all active alerts, the caller must use
+JSON null or omit the optional alert_id field.
+
+### Implementation
+
+- vehicle_api/schemas.py
+- agent/tool_catalog.py
+- docs/vehicle_tool_contracts.md
+- tests/test_vehicle_schemas.py
+- tests/test_tool_catalog.py
+
+### Evaluation Impact
+
+Original model results remain unchanged.
+
+The updated validation contract applies to subsequent
+model evaluations.
+
+### Safety Principle
+
+Invalid model-generated arguments must be rejected
+by deterministic validation rather than silently corrected.

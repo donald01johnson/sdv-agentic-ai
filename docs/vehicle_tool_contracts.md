@@ -176,6 +176,26 @@ Human-readable diagnostic explanations will be implemented later.
 
 ---
 
+
+**Reserved diagnostic identifiers:**
+
+The following strings are rejected as alert identifiers,
+regardless of capitalization or surrounding whitespace:
+
+- `None`
+- `null`
+- `all`
+
+To retrieve all active alerts, use JSON `null` or omit
+the optional `alert_id` field.
+
+The string `"None"` is not equivalent to JSON `null`.
+
+This restriction was introduced after the Phase 2
+Nemotron diagnostic evaluation revealed that a model
+could generate a schema-valid but semantically incorrect
+placeholder identifier.
+
 ### Tool 5: request_navigation_destination
 
 **Purpose:** Store a requested navigation destination.

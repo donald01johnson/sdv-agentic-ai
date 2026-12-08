@@ -62,14 +62,20 @@ TOOL_DEFINITIONS = {
         "schema": SetCabinTemperatureRequest,
     },
 
-    "get_diagnostic_summary": {
+   "get_diagnostic_summary": {
         "description": (
-            "Retrieve simulated diagnostic alert identifiers. "
-            "An optional alert ID may be supplied. "
+            "Retrieve simulated vehicle diagnostic alerts. "
+            "If the driver asks about all active warnings or faults, "
+            "set alert_id to JSON null or omit the optional field. "
+            "Do not use the strings 'None', 'null', or 'all' "
+            "as alert identifiers. "
+            "Provide a specific alert_id only when the driver "
+            "identifies a particular diagnostic alert. "
             "This is a read-only operation."
         ),
         "schema": GetDiagnosticSummaryRequest,
     },
+
 
     "request_navigation_destination": {
         "description": (
