@@ -165,7 +165,7 @@ Both models received the same pilot IDs: `CLIMATE_001`, `STATUS_001`, `DIAG_001`
 
 ## Phase 2 CI Portability Fix
 
-**Status:** Local verification complete; GitHub CI pending.
+**Status:** COMPLETE - Local and GitHub CI verified.
 
 ### Problem
 
@@ -189,10 +189,40 @@ The production evidence loader remains unchanged.
 
 ### CI Acceptance
 
-A successful GitHub Actions run is required before marking
-this correction fully complete.
+GitHub Actions successfully completed all 335 automated tests.
+Verified commit: 676dadb.
 
 ### Next Action
 
-Commit and push the portable evidence-loader tests,
-then verify GitHub Actions.
+Completed. Next: Prepare the full 50-case Nemotron evaluation.
+
+## Phase 2 Full Evaluation Configuration
+
+**Status:** V3 configuration documented; full evaluation pending.
+
+### Configuration History
+
+- V1: Original six-case baseline pilot.
+- V2: Improved diagnostic tool description.
+- V3: Diagnostic description plus D8 schema refinement.
+
+### Verified Foundation
+
+- 50-case dataset validated.
+- Six-case Bolt and Lightning pilot completed.
+- Four manual reviews passed.
+- Baseline comparison report completed.
+- GitHub Actions CI: 335 tests passed.
+- CI portability fix commit: 676dadb.
+
+### Next Action
+
+Freeze the V3 configuration and verify the full 50-case
+evaluation runner before making hosted inference calls.
+
+Both models must use the same dataset, prompt, tool catalogue,
+and inference parameters.
+
+Raw evidence must be preserved separately for each model.
+
+No vehicle commands may be executed.
