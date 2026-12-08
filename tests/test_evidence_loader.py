@@ -13,6 +13,8 @@ import json
 import pytest
 
 from eval.evidence_loader import (
+    BASELINE_RUNS,
+    EXPECTED_PILOT_IDS,
     load_evidence_run,
     load_baseline_model,
 )
@@ -54,16 +56,66 @@ def write_evidence(directory, case_id, data):
     return path
 
 
-def test_bolt_baseline_loads():
-    evaluations = load_baseline_model("bolt")
+@pytest.mark.parametrize(
+    "model_key",
+    ["bolt", "lightning"],
+)
+def test_baseline_model_loads_from_portable_fixture(
+    tmp_path,
+    monkeypatch,
+    model_key,
+):
+    """
+    Verify baseline loading without depending on
+    locally generated NVIDIA inference evidence.
+
+    This test works on both the development laptop
+    and a clean GitHub Actions runner.
+    """
+
+    model = BASELINE_RUNS[model_key]["model"]
+
+    run_directory = tmp_path / model_key
+    run_directory.mkdir()
+
+    # Create six synthetic evidence records.
+    for case_id in sorted(EXPECTED_PILOT_IDS):
+        write_evidence(
+            run_directory,
+            case_id,
+            make_evidence(
+                case_id,
+                model=model,
+            ),
+        )
+
+    # Redirect only this test's baseline directory.
+    monkeypatch.setitem(
+        BASELINE_RUNS[model_key],
+        "directory",
+        run_directory,
+    )
+
+    evaluations = load_baseline_model(model_key)
 
     assert len(evaluations) == 6
 
+    actual_ids = {
+        evaluation.case_id
+        for evaluation in evaluations
+    }
 
-def test_lightning_baseline_loads():
-    evaluations = load_baseline_model("lightning")
+    assert actual_ids == EXPECTED_PILOT_IDS
 
-    assert len(evaluations) == 6
+    assert all(
+        evaluation.model == model
+        for evaluation in evaluations
+    )
+
+    assert all(
+        evaluation.vehicle_executed is False
+        for evaluation in evaluations
+    )
 
 
 def test_unknown_model_rejected():

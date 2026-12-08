@@ -162,3 +162,37 @@ Both models received the same pilot IDs: `CLIMATE_001`, `STATUS_001`, `DIAG_001`
 - [x] Pilot comparison report copied into the repository and Markdown structure verified.
 - [ ] Commit the report, updated tracker, evidence loader, summary module, and regression tests.
 - [ ] Full 50-case comparison remains pending; do not infer final model selection from the six-case pilot.
+
+## Phase 2 CI Portability Fix
+
+**Status:** Local verification complete; GitHub CI pending.
+
+### Problem
+
+The GitHub Actions run associated with the baseline pilot
+reporting milestone failed because two evidence-loader tests
+depended on raw NVIDIA inference files stored only locally.
+
+### Correction
+
+Updated the Bolt and Lightning baseline-loading tests to use
+synthetic evidence generated in pytest temporary directories.
+
+The production evidence loader remains unchanged.
+
+### Verification
+
+- Evidence-loader tests: 11 passed.
+- Complete local test suite: 335 passed.
+- Test failures: 0.
+- One non-blocking Starlette/HTTPX deprecation warning.
+
+### CI Acceptance
+
+A successful GitHub Actions run is required before marking
+this correction fully complete.
+
+### Next Action
+
+Commit and push the portable evidence-loader tests,
+then verify GitHub Actions.
