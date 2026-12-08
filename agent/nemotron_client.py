@@ -193,6 +193,7 @@ def generate_tool_proposals(
         "validated_proposals": proposals,
         "rejected_proposals": rejected_proposals,
         "model_response": message.get("content"),
+        "raw_response": data,
         "vehicle_executed": False,
     }
 

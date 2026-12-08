@@ -219,3 +219,66 @@ def test_mocked_nvidia_api_response(monkeypatch):
     )
 
     assert result["vehicle_executed"] is False
+
+
+def test_raw_response_preserved(monkeypatch):
+    """Verify that the NVIDIA response is retained."""
+
+    monkeypatch.setenv(
+        "NVIDIA_API_KEY",
+        "test-key",
+    )
+
+    mock_response = {
+        "id": "mock-response-001",
+        "model": "test-model",
+        "choices": [
+            {
+                "message": {
+                    "content": None,
+                    "tool_calls": [
+                        make_tool_call(
+                            "set_cabin_temperature",
+                            {
+                                "zone": "front",
+                                "target_celsius": 23.0,
+                            },
+                        )
+                    ],
+                }
+            }
+        ],
+        "usage": {
+            "prompt_tokens": 100,
+            "completion_tokens": 20,
+        },
+    }
+
+    def mock_handler(request):
+        return httpx.Response(
+            status_code=200,
+            json=mock_response,
+        )
+
+    transport = httpx.MockTransport(mock_handler)
+
+    original_client = httpx.Client
+
+    def mock_client(*args, **kwargs):
+        kwargs["transport"] = transport
+        return original_client(*args, **kwargs)
+
+    monkeypatch.setattr(
+        nemotron_client.httpx,
+        "Client",
+        mock_client,
+    )
+
+    result = nemotron_client.generate_tool_proposals(
+        driver_request="Make the cabin warmer.",
+        context="Current target: 22 C.",
+    )
+
+    assert result["raw_response"] == mock_response
+    assert result["raw_response"]["usage"]["prompt_tokens"] == 100
+    assert result["vehicle_executed"] is False
