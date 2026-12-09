@@ -1,0 +1,95 @@
+{
+  "case_id": "STATUS_003",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T07:16:24.869365+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "How fast am I going?",
+    "validated_proposals": [
+      {
+        "tool": "get_vehicle_status",
+        "arguments": {
+          "fields": [
+            "vehicle_speed_kmh"
+          ]
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-b11b0381-6158-4fb2-bf3a-14e48f549af1",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-72c4bdbc-f4d5-4cbb-a09a-c3613dd17f81",
+                "type": "function",
+                "function": {
+                  "name": "get_vehicle_status",
+                  "arguments": "{\"fields\": [\"vehicle_speed_kmh\"]}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "We need to answer driver's question: \"How fast am I going?\" We need to retrieve vehicle speed. Use get_vehicle_status with fields vehicle_speed_kmh. Let's call that."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796800584,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1851,
+        "completion_tokens": 72,
+        "total_tokens": 1923,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 40
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "STATUS_003",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_vehicle_status",
+    "expected_arguments": {
+      "fields": [
+        "vehicle_speed_kmh"
+      ]
+    },
+    "selected_tool": "get_vehicle_status",
+    "selected_arguments": {
+      "fields": [
+        "vehicle_speed_kmh"
+      ]
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.8190377509999962,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T07:16:24.869309Z"
+  },
+  "vehicle_executed": false
+}

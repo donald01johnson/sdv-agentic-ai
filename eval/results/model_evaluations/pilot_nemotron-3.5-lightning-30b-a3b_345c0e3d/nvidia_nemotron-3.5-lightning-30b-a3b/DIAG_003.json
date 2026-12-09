@@ -1,0 +1,83 @@
+{
+  "case_id": "DIAG_003",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T07:16:38.323347+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Does my vehicle have any fault codes?",
+    "validated_proposals": [],
+    "rejected_proposals": [
+      {
+        "error_type": "ValidationError",
+        "reason": "1 validation error for GetDiagnosticSummaryRequest\nalert_id\n  Value error, Use JSON null or omit alert_id to request all diagnostic alerts. [type=value_error, input_value='None', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+      }
+    ],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-0e432271-cfad-4649-883e-eb50e193849d",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-faf292e5-086b-4c28-b702-2144ad6351d6",
+                "type": "function",
+                "function": {
+                  "name": "get_diagnostic_summary",
+                  "arguments": "{\"alert_id\": \"None\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks: \"Does my vehicle have any fault codes?\" We need to retrieve diagnostic summary. Use get_diagnostic_summary with no alert_id (or null) to get all active warnings/faults. According to rules: Use get_diagnostic_summary for vehicle diagnostic queries. If driver asks about all active warnings or faults, set alert_id to JSON null or omit the optional field. So we should call get_diagnostic_summary with no alert_id (or default). Let's call it."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796800596,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1853,
+        "completion_tokens": 131,
+        "total_tokens": 1984,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 102
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "DIAG_003",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_diagnostic_summary",
+    "expected_arguments": {
+      "alert_id": null
+    },
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 1,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 2.0593406680000044,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T07:16:38.323278Z"
+  },
+  "vehicle_executed": false
+}

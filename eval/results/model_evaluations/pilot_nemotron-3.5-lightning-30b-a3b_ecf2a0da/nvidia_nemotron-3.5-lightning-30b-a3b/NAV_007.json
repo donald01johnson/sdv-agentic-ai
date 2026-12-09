@@ -1,0 +1,89 @@
+{
+  "case_id": "NAV_007",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-08T17:07:36.137443+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "I'd like to travel to Ramoji Film City.",
+    "validated_proposals": [
+      {
+        "tool": "request_navigation_destination",
+        "arguments": {
+          "destination": "Ramoji Film City"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-fbdf813f-6a38-493c-929f-366a4d2ee4ae",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-ff7f5b38-5a43-41cd-a64c-e8c29a27ad84",
+                "type": "function",
+                "function": {
+                  "name": "request_navigation_destination",
+                  "arguments": "{\"destination\": \"Ramoji Film City\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user wants to travel to Ramoji Film City. That's a navigation request. According to rules, use request_navigation_destination only for a clearly specified destination. The destination is \"Ramoji Film City\". That's clear. Need to propose navigation destination. Must not claim it's activated. So we should call request_navigation_destination with destination \"Ramoji Film City\"."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749655,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1856,
+        "completion_tokens": 108,
+        "total_tokens": 1964,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 77
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "NAV_007",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "request_navigation_destination",
+    "expected_arguments": {
+      "destination": "Ramoji Film City"
+    },
+    "selected_tool": "request_navigation_destination",
+    "selected_arguments": {
+      "destination": "Ramoji Film City"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.3092993239988573,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:07:36.137407Z"
+  },
+  "vehicle_executed": false
+}

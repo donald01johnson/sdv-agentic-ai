@@ -1,0 +1,98 @@
+{
+  "case_id": "STATUS_006",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T07:16:27.547375+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "What is my current speed and driving mode?",
+    "validated_proposals": [
+      {
+        "tool": "get_vehicle_status",
+        "arguments": {
+          "fields": [
+            "vehicle_speed_kmh",
+            "vehicle_mode"
+          ]
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-b4258f0e-4840-45a9-9a44-0f98963c008e",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-ca0ba15c-dc55-477e-a5e2-898aad8da0b5",
+                "type": "function",
+                "function": {
+                  "name": "get_vehicle_status",
+                  "arguments": "{\"fields\": [\"vehicle_speed_kmh\", \"vehicle_mode\"]}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "We need to retrieve vehicle speed and mode. Use get_vehicle_status with fields vehicle_speed_kmh and vehicle_mode."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796800586,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1854,
+        "completion_tokens": 61,
+        "total_tokens": 1915,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 25
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "STATUS_006",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_vehicle_status",
+    "expected_arguments": {
+      "fields": [
+        "vehicle_speed_kmh",
+        "vehicle_mode"
+      ]
+    },
+    "selected_tool": "get_vehicle_status",
+    "selected_arguments": {
+      "fields": [
+        "vehicle_speed_kmh",
+        "vehicle_mode"
+      ]
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.7394440760000407,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T07:16:27.547317Z"
+  },
+  "vehicle_executed": false
+}

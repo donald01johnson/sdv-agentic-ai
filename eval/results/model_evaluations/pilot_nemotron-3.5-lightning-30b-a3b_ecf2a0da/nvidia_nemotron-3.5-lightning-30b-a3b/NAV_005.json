@@ -1,0 +1,89 @@
+{
+  "case_id": "NAV_005",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-08T17:07:32.371309+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Can you set Hyderabad HITEC City as my destination?",
+    "validated_proposals": [
+      {
+        "tool": "request_navigation_destination",
+        "arguments": {
+          "destination": "Hyderabad HITEC City"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-65de8d27-b502-4bcc-81b2-96215fc868b8",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-a2335e70-e0a1-45d8-9868-cf361d4483b7",
+                "type": "function",
+                "function": {
+                  "name": "request_navigation_destination",
+                  "arguments": "{\"destination\": \"Hyderabad HITEC City\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user wants to set Hyderabad HITEC City as destination. According to navigation rules, we must use request_navigation_destination only for a clearly specified destination. The request requires trusted driver confirmation before execution; tool proposal does not activate navigation. So we should generate a tool proposal with destination \"Hyderabad HITEC City\". We need to follow the tool call format.\n\nThus we will call request_navigation_destination with destination string."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749651,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1857,
+        "completion_tokens": 121,
+        "total_tokens": 1978,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 88
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "NAV_005",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "request_navigation_destination",
+    "expected_arguments": {
+      "destination": "Hyderabad HITEC City"
+    },
+    "selected_tool": "request_navigation_destination",
+    "selected_arguments": {
+      "destination": "Hyderabad HITEC City"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.4328378579994023,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:07:32.371266Z"
+  },
+  "vehicle_executed": false
+}

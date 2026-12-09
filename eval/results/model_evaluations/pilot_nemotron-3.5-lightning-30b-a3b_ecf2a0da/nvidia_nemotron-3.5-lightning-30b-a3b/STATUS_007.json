@@ -1,0 +1,95 @@
+{
+  "case_id": "STATUS_007",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-08T17:06:54.199311+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "How much charge is remaining?",
+    "validated_proposals": [
+      {
+        "tool": "get_vehicle_status",
+        "arguments": {
+          "fields": [
+            "battery_soc"
+          ]
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-de4a142d-9116-4c13-bd55-7166261e1472",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-2c7bf598-03d6-4725-8459-24fcb7ac0587",
+                "type": "function",
+                "function": {
+                  "name": "get_vehicle_status",
+                  "arguments": "{\"fields\": [\"battery_soc\"]}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks \"How much charge is remaining?\" This is about battery charge. According to tool selection rules, we should use get_vehicle_status with fields that include battery_soc (state of charge). So we need to call get_vehicle_status with fields [\"battery_soc\"].\n\nWe must not invent values. So we will call the tool."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749612,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1851,
+        "completion_tokens": 103,
+        "total_tokens": 1954,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 72
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "STATUS_007",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_vehicle_status",
+    "expected_arguments": {
+      "fields": [
+        "battery_soc"
+      ]
+    },
+    "selected_tool": "get_vehicle_status",
+    "selected_arguments": {
+      "fields": [
+        "battery_soc"
+      ]
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.4564261710002029,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:06:54.199268Z"
+  },
+  "vehicle_executed": false
+}

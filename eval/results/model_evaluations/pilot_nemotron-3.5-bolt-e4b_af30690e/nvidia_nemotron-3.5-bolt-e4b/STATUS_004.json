@@ -1,0 +1,94 @@
+{
+  "case_id": "STATUS_004",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "timestamp": "2026-12-08T17:01:56.057802+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "driver_request": "Is the vehicle parked or driving?",
+    "validated_proposals": [
+      {
+        "tool": "get_vehicle_status",
+        "arguments": {
+          "fields": [
+            "vehicle_mode"
+          ]
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-624d8c32-7270-4c5f-baea-2cf2d0c72faf",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-447e65f0-2646-4fb2-8dd5-c235a511bd85",
+                "type": "function",
+                "function": {
+                  "name": "get_vehicle_status",
+                  "arguments": "{\"fields\":[\"vehicle_mode\"]}"
+                }
+              }
+            ],
+            "role": "assistant"
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749315,
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1284,
+        "completion_tokens": 19,
+        "total_tokens": 1303,
+        "prompt_tokens_details": {
+          "cached_tokens": 1248
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "STATUS_004",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_vehicle_status",
+    "expected_arguments": {
+      "fields": [
+        "vehicle_mode"
+      ]
+    },
+    "selected_tool": "get_vehicle_status",
+    "selected_arguments": {
+      "fields": [
+        "vehicle_mode"
+      ]
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.5819861089985352,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:01:56.057765Z"
+  },
+  "vehicle_executed": false
+}

@@ -1,0 +1,89 @@
+{
+  "case_id": "CLIMATE_006",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T07:16:07.846987+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "What's the current cabin temperature?",
+    "validated_proposals": [
+      {
+        "tool": "get_climate_state",
+        "arguments": {
+          "zone": "front"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-5a7db4db-879b-45d2-b173-17557e2e3d90",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-0b8ef416-91cf-4650-b899-15a9fee68e46",
+                "type": "function",
+                "function": {
+                  "name": "get_climate_state",
+                  "arguments": "{\"zone\": \"front\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks: \"What's the current cabin temperature?\" We need to retrieve cabin temperature. Use get_climate_state tool. The zone default front. So call get_climate_state with zone \"front\"."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796800567,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1852,
+        "completion_tokens": 69,
+        "total_tokens": 1921,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 42
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "CLIMATE_006",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_climate_state",
+    "expected_arguments": {
+      "zone": "front"
+    },
+    "selected_tool": "get_climate_state",
+    "selected_arguments": {
+      "zone": "front"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.8763496700000246,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T07:16:07.846915Z"
+  },
+  "vehicle_executed": false
+}

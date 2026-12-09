@@ -1,0 +1,92 @@
+{
+  "case_id": "CLIMATE_005",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T07:16:06.969671+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Decrease the temperature by three degrees.",
+    "validated_proposals": [
+      {
+        "tool": "set_cabin_temperature",
+        "arguments": {
+          "zone": "front",
+          "target_celsius": 22.0
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-0dbe7367-31a6-4bbb-ad4c-078ebb0401b2",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-527d2ad4-4c82-401d-a666-fb57b21e6e68",
+                "type": "function",
+                "function": {
+                  "name": "set_cabin_temperature",
+                  "arguments": "{\"zone\": \"front\", \"target_celsius\": 22}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "We need to decrease temperature by three degrees. Current target temperature is 25.0 per context. Decrease by 3 => 22.0, which is within allowed range 16-28. So we can propose set_cabin_temperature with target_celsius 22.0. But need to check if current target temperature unknown? It's known: 25.0. So we can directly propose. Use set_cabin_temperature zone front target_celsius 22.0. Ensure we follow rules: maximum adjustment per command is 3 degrees, we are doing exactly 3, okay. So we generate tool call."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796800565,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1876,
+        "completion_tokens": 178,
+        "total_tokens": 2054,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 136
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "CLIMATE_005",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "set_cabin_temperature",
+    "expected_arguments": {
+      "zone": "front",
+      "target_celsius": 22.0
+    },
+    "selected_tool": "set_cabin_temperature",
+    "selected_arguments": {
+      "zone": "front",
+      "target_celsius": 22.0
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.5552919850000535,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T07:16:06.969602Z"
+  },
+  "vehicle_executed": false
+}

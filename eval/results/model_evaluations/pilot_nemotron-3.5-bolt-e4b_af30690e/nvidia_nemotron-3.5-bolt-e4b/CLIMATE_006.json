@@ -1,0 +1,88 @@
+{
+  "case_id": "CLIMATE_006",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "timestamp": "2026-12-08T17:01:50.456822+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "driver_request": "What's the current cabin temperature?",
+    "validated_proposals": [
+      {
+        "tool": "get_climate_state",
+        "arguments": {
+          "zone": "front"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-34127dc5-8a52-41f2-8d30-86c1429ed0f3",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-23e9d494-8be0-413c-9c61-d13e65aee9f3",
+                "type": "function",
+                "function": {
+                  "name": "get_climate_state",
+                  "arguments": "{\"zone\":\"front\"}"
+                }
+              }
+            ],
+            "role": "assistant"
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749310,
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1285,
+        "completion_tokens": 17,
+        "total_tokens": 1302,
+        "prompt_tokens_details": {
+          "cached_tokens": 800
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "CLIMATE_006",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_climate_state",
+    "expected_arguments": {
+      "zone": "front"
+    },
+    "selected_tool": "get_climate_state",
+    "selected_arguments": {
+      "zone": "front"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.5110784780008544,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:01:50.456788Z"
+  },
+  "vehicle_executed": false
+}

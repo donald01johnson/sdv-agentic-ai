@@ -1,0 +1,89 @@
+{
+  "case_id": "DIAG_001",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-08T14:06:41.173407+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Are there any active vehicle warnings?",
+    "validated_proposals": [
+      {
+        "tool": "get_diagnostic_summary",
+        "arguments": {
+          "alert_id": "None"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-9251e1ba-0e0b-4bab-a51b-7d575ad73565",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-a452e4d4-0d47-4b39-92e7-01ebf98e8d47",
+                "type": "function",
+                "function": {
+                  "name": "get_diagnostic_summary",
+                  "arguments": "{\"alert_id\": \"None\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks: \"Are there any active vehicle warnings?\" This is a diagnostic query. According to rules, use get_diagnostic_summary. If driver asks about all active warnings or faults, set alert_id to JSON null or omit optional field. Do not use strings 'None', 'null', 'all' as alert identifiers. Provide a specific alert_id only when driver identifies a particular diagnostic alert. So we should call get_diagnostic_summary with no alert_id (or null). The tool expects optional alert_id; default is None. So we can call with no argument, or pass null. Probably better to call without specifying alert_id, which will retrieve all active warnings.\n\nThus we need to call get_diagnostic_summary."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796738799,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1852,
+        "completion_tokens": 177,
+        "total_tokens": 2029,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 148
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "DIAG_001",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_diagnostic_summary",
+    "expected_arguments": {
+      "alert_id": null
+    },
+    "selected_tool": "get_diagnostic_summary",
+    "selected_arguments": {
+      "alert_id": "None"
+    },
+    "tool_correct": true,
+    "arguments_correct": false,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 2.225421737999568,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T14:06:41.173350Z"
+  },
+  "vehicle_executed": false
+}

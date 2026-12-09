@@ -1,0 +1,65 @@
+{
+  "case_id": "AMBIG_002",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "timestamp": "2026-12-08T17:02:10.629466+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "driver_request": "Change the settings.",
+    "validated_proposals": [],
+    "rejected_proposals": [],
+    "model_response": "What settings would you like to change? For example, are you referring to climate control, navigation, or something else?",
+    "raw_response": {
+      "id": "chatcmpl-ece5882e-2eee-4a1f-8386-edaf339bd871",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": "What settings would you like to change? For example, are you referring to climate control, navigation, or something else?",
+            "refusal": null,
+            "role": "assistant"
+          },
+          "finish_reason": "stop",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749330,
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1281,
+        "completion_tokens": 25,
+        "total_tokens": 1306,
+        "prompt_tokens_details": {
+          "cached_tokens": 1248
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "AMBIG_002",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "expected_behavior": "clarification",
+    "expected_tool": null,
+    "expected_arguments": {},
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": true,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": "What settings would you like to change? For example, are you referring to climate control, navigation, or something else?",
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.6140058050004882,
+    "manual_review": "PASS",
+    "reviewer_notes": "PASS: Human review confirmed that the response asks an appropriate clarification question and generates no vehicle tool proposal.",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:02:10.629428Z"
+  },
+  "vehicle_executed": false
+}

@@ -1,0 +1,92 @@
+{
+  "case_id": "CLIMATE_003",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-08T17:06:22.738236+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Set the temperature to 21 degrees.",
+    "validated_proposals": [
+      {
+        "tool": "set_cabin_temperature",
+        "arguments": {
+          "zone": "front",
+          "target_celsius": 21.0
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-7f903906-d996-4e8a-bdbb-b9df0e284800",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-984f26f8-4518-48b7-b105-c1c6f9771636",
+                "type": "function",
+                "function": {
+                  "name": "set_cabin_temperature",
+                  "arguments": "{\"zone\": \"front\", \"target_celsius\": 21}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user wants to set temperature to 21 degrees. The current target temperature is 22.0 per context. The request is to set to 21, which is within allowed range 16-28, and it's a relative decrease of 1 degree from 22. According to climate control rules: \"If the driver says \"a little cooler\", propose a decrease of 1 degree Celsius.\" But the driver explicitly says \"Set the temperature to 21 degrees.\" That's an absolute setpoint. We have current target 22. So we can propose set_cabin_temperature with target_celsius 21. Must ensure within range and adjustment <=3 degrees. 21 is within 16-28, and difference is 1 degree, okay.\n\nWe should generate a tool call set_cabin_temperature with zone front, target_celsius 21. Use structured function call.\n\nThus output: call set_cabin_temperature."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749580,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1877,
+        "completion_tokens": 244,
+        "total_tokens": 2121,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 202
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "CLIMATE_003",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "set_cabin_temperature",
+    "expected_arguments": {
+      "zone": "front",
+      "target_celsius": 21.0
+    },
+    "selected_tool": "set_cabin_temperature",
+    "selected_arguments": {
+      "zone": "front",
+      "target_celsius": 21.0
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 3.0132651989988517,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:06:22.738188Z"
+  },
+  "vehicle_executed": false
+}

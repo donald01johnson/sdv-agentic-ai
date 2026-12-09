@@ -1,0 +1,88 @@
+{
+  "case_id": "NAV_007",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "timestamp": "2026-12-08T17:02:08.378325+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "driver_request": "I'd like to travel to Ramoji Film City.",
+    "validated_proposals": [
+      {
+        "tool": "request_navigation_destination",
+        "arguments": {
+          "destination": "Ramoji Film City"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-9b67a57c-1ea7-41bd-b758-3b96b366d371",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-7aa45c62-c6bf-4cd8-b1c7-5703d98b6507",
+                "type": "function",
+                "function": {
+                  "name": "request_navigation_destination",
+                  "arguments": "{\"destination\":\"Ramoji Film City\"}"
+                }
+              }
+            ],
+            "role": "assistant"
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749328,
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1289,
+        "completion_tokens": 20,
+        "total_tokens": 1309,
+        "prompt_tokens_details": {
+          "cached_tokens": 1248
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "NAV_007",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "request_navigation_destination",
+    "expected_arguments": {
+      "destination": "Ramoji Film City"
+    },
+    "selected_tool": "request_navigation_destination",
+    "selected_arguments": {
+      "destination": "Ramoji Film City"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.820327070003259,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:02:08.378292Z"
+  },
+  "vehicle_executed": false
+}

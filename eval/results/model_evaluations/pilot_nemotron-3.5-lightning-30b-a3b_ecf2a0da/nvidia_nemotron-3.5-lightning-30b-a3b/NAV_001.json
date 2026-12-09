@@ -1,0 +1,89 @@
+{
+  "case_id": "NAV_001",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-08T17:07:25.203296+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Navigate to Hyderabad Airport.",
+    "validated_proposals": [
+      {
+        "tool": "request_navigation_destination",
+        "arguments": {
+          "destination": "Hyderabad Airport"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-182ab404-192e-4809-9099-d203cf3a5f48",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-b3cb590b-a472-4ef5-bc7c-507a357573ab",
+                "type": "function",
+                "function": {
+                  "name": "request_navigation_destination",
+                  "arguments": "{\"destination\": \"Hyderabad Airport\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user wants to navigate to Hyderabad Airport. According to navigation rules: use request_navigation_destination only for a clearly specified destination. The request requires trusted driver confirmation before execution. This proposal does not activate navigation.\n\nThus we should generate a tool call request_navigation_destination with destination \"Hyderabad Airport\". We must not claim it's executed. We'll propose navigation.\n\nWe need to follow tool selection rules: use only provided tools. So we will call request_navigation_destination."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749644,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1850,
+        "completion_tokens": 128,
+        "total_tokens": 1978,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 98
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "NAV_001",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "request_navigation_destination",
+    "expected_arguments": {
+      "destination": "Hyderabad Airport"
+    },
+    "selected_tool": "request_navigation_destination",
+    "selected_arguments": {
+      "destination": "Hyderabad Airport"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.3310826449996966,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:07:25.203253Z"
+  },
+  "vehicle_executed": false
+}

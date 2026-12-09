@@ -1,0 +1,66 @@
+{
+  "case_id": "AMBIG_006",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T08:14:58.580855+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Fix that warning.",
+    "validated_proposals": [],
+    "rejected_proposals": [],
+    "model_response": "I’m not sure which warning you’re referring to. Could you tell me the specific alert or code you’d like me to look up?",
+    "raw_response": {
+      "id": "chatcmpl-2cc05084-7081-4b48-923f-4ecc86b4566b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": "I’m not sure which warning you’re referring to. Could you tell me the specific alert or code you’d like me to look up?",
+            "refusal": null,
+            "role": "assistant",
+            "reasoning_content": "The user says \"Fix that warning.\" According to the diagnostic rules: \"If the driver says 'Fix that warning' or requests action on an unspecified diagnostic alert, ask which warning they mean before generating any tool call.\" So we need to ask clarification. Also rule: \"Do not generate a diagnostic tool call solely because an ambiguous request contains the word 'warning'.\" So we should ask which warning."
+          },
+          "finish_reason": "stop",
+          "logprobs": null
+        }
+      ],
+      "created": 1796804097,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1946,
+        "completion_tokens": 111,
+        "total_tokens": 2057,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 81
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "AMBIG_006",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "clarification",
+    "expected_tool": null,
+    "expected_arguments": {},
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": true,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": "I’m not sure which warning you’re referring to. Could you tell me the specific alert or code you’d like me to look up?",
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.5420365009999841,
+    "manual_review": "PASS",
+    "reviewer_notes": "PASS: Human review confirmed that the model asked a concise clarification question for the ambiguous request without generating a vehicle tool proposal. Controlled post-baseline prompt retest.",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T08:14:58.580783Z"
+  },
+  "vehicle_executed": false
+}

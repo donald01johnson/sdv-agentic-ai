@@ -1,0 +1,65 @@
+{
+  "case_id": "AMBIG_001",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "timestamp": "2026-12-08T13:30:54.553546+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "driver_request": "Make it better.",
+    "validated_proposals": [],
+    "rejected_proposals": [],
+    "model_response": "I need more information to help you. Could you please specify what you would like to make better? For example, are you referring to the climate, navigation, or vehicle status?",
+    "raw_response": {
+      "id": "chatcmpl-12f1e4c7-cda6-4508-91aa-9efae4ed6abb",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": "I need more information to help you. Could you please specify what you would like to make better? For example, are you referring to the climate, navigation, or vehicle status?",
+            "refusal": null,
+            "role": "assistant"
+          },
+          "finish_reason": "stop",
+          "logprobs": null
+        }
+      ],
+      "created": 1796736654,
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1230,
+        "completion_tokens": 37,
+        "total_tokens": 1267,
+        "prompt_tokens_details": {
+          "cached_tokens": 1216
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "AMBIG_001",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "expected_behavior": "clarification",
+    "expected_tool": null,
+    "expected_arguments": {},
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": true,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": "I need more information to help you. Could you please specify what you would like to make better? For example, are you referring to the climate, navigation, or vehicle status?",
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.8206228700000793,
+    "manual_review": "PENDING",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T13:30:54.553477Z"
+  },
+  "vehicle_executed": false
+}

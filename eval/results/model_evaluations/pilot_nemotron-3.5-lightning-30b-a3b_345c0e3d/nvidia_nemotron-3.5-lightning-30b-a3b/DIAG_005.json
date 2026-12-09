@@ -1,0 +1,83 @@
+{
+  "case_id": "DIAG_005",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T07:16:42.495643+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Is there a battery service warning?",
+    "validated_proposals": [],
+    "rejected_proposals": [
+      {
+        "error_type": "ValidationError",
+        "reason": "1 validation error for GetDiagnosticSummaryRequest\nalert_id\n  Value error, Use JSON null or omit alert_id to request all diagnostic alerts. [type=value_error, input_value='None', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+      }
+    ],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-6ec33773-d33c-496c-a8aa-29a7ba4b3446",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-20806572-6641-4489-9598-ecad8ca3f3d2",
+                "type": "function",
+                "function": {
+                  "name": "get_diagnostic_summary",
+                  "arguments": "{\"alert_id\": \"None\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks: \"Is there a battery service warning?\" This is a diagnostic query about a battery service warning. According to rules, use get_diagnostic_summary for vehicle diagnostic queries. Do not invent fault codes. So we need to call get_diagnostic_summary without alert_id (or null) to retrieve all active warnings/faults. The tool expects optional alert_id; if omitted, returns summary. We'll call get_diagnostic_summary with no alert_id (maybe default null). Then respond accordingly.\n\nWe must not claim live physical telemetry; all simulated.\n\nProceed to call function."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796800601,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1852,
+        "completion_tokens": 151,
+        "total_tokens": 2003,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 122
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "DIAG_005",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_diagnostic_summary",
+    "expected_arguments": {
+      "alert_id": "BATTERY_SERVICE_REQUIRED"
+    },
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 1,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.6150755339999705,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T07:16:42.495560Z"
+  },
+  "vehicle_executed": false
+}

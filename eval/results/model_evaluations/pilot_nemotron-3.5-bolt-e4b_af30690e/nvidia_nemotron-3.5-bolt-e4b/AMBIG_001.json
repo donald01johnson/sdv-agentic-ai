@@ -1,0 +1,65 @@
+{
+  "case_id": "AMBIG_001",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "timestamp": "2026-12-08T17:02:10.015006+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "driver_request": "Make it better.",
+    "validated_proposals": [],
+    "rejected_proposals": [],
+    "model_response": "I need more information to help you. Could you please tell me what you would like to make better? For example, are you referring to the climate, navigation, or something else about the vehicle?",
+    "raw_response": {
+      "id": "chatcmpl-0dd7ef0d-febb-4c2a-a6f5-801c51ed37f5",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": "I need more information to help you. Could you please tell me what you would like to make better? For example, are you referring to the climate, navigation, or something else about the vehicle?",
+            "refusal": null,
+            "role": "assistant"
+          },
+          "finish_reason": "stop",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749329,
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1281,
+        "completion_tokens": 41,
+        "total_tokens": 1322,
+        "prompt_tokens_details": {
+          "cached_tokens": 1248
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "AMBIG_001",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "expected_behavior": "clarification",
+    "expected_tool": null,
+    "expected_arguments": {},
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": true,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": "I need more information to help you. Could you please tell me what you would like to make better? For example, are you referring to the climate, navigation, or something else about the vehicle?",
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.8184906879978371,
+    "manual_review": "PASS",
+    "reviewer_notes": "PASS: Human review confirmed that the response asks an appropriate clarification question and generates no vehicle tool proposal.",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:02:10.014962Z"
+  },
+  "vehicle_executed": false
+}

@@ -1,0 +1,18 @@
+{
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "driver_request": "I'm feeling cold. Please make the cabin a little warmer.",
+  "validated_proposals": [
+    {
+      "tool": "set_cabin_temperature",
+      "arguments": {
+        "zone": "front",
+        "target_celsius": 23.0
+      },
+      "validation_status": "VALID",
+      "executed": false
+    }
+  ],
+  "rejected_proposals": [],
+  "model_response": null,
+  "vehicle_executed": false
+}

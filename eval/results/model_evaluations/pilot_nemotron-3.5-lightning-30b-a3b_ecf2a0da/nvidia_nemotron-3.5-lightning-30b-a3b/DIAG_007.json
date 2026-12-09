@@ -1,0 +1,83 @@
+{
+  "case_id": "DIAG_007",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-08T17:07:19.877289+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Do I have a brake system warning?",
+    "validated_proposals": [],
+    "rejected_proposals": [
+      {
+        "error_type": "ValidationError",
+        "reason": "1 validation error for GetDiagnosticSummaryRequest\nalert_id\n  Value error, Use JSON null or omit alert_id to request all diagnostic alerts. [type=value_error, input_value='None', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+      }
+    ],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-0b02ac59-1fc5-40be-b03e-63e8d4b65f4d",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-80187c8c-8934-4a50-a7a0-d6f0fe329e0a",
+                "type": "function",
+                "function": {
+                  "name": "get_diagnostic_summary",
+                  "arguments": "{\"alert_id\": \"None\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks: \"Do I have a brake system warning?\" This is a diagnostic query. According to rules, use get_diagnostic_summary for vehicle diagnostic queries. Do not invent fault codes. So we need to call get_diagnostic_summary with no alert_id (or null) to retrieve all active warnings/faults. Then we can answer if there is a brake system warning. So we need to call the function."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749638,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1853,
+        "completion_tokens": 116,
+        "total_tokens": 1969,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 87
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "DIAG_007",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_diagnostic_summary",
+    "expected_arguments": {
+      "alert_id": "BRAKE_SYSTEM_WARNING"
+    },
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 1,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 2.0474349839969364,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:07:19.877239Z"
+  },
+  "vehicle_executed": false
+}

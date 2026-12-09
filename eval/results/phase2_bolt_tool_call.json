@@ -1,0 +1,39 @@
+{
+  "id": "chatcmpl-db071fc2-5890-49f1-9ea6-42bdbc56fe75",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "content": null,
+        "refusal": null,
+        "tool_calls": [
+          {
+            "id": "call-8160ace4-3dda-4936-9f50-76dc56aaa97d",
+            "type": "function",
+            "function": {
+              "name": "set_cabin_temperature",
+              "arguments": "{\"target_celsius\":23,\"zone\":\"front\"}"
+            }
+          }
+        ],
+        "role": "assistant"
+      },
+      "finish_reason": "tool_calls",
+      "logprobs": null
+    }
+  ],
+  "created": 1796650231,
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "object": "chat.completion",
+  "usage": {
+    "prompt_tokens": 158,
+    "completion_tokens": 25,
+    "total_tokens": 183,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

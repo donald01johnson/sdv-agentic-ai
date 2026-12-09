@@ -1,0 +1,85 @@
+{
+  "case_id": "STATUS_006",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "timestamp": "2026-12-08T17:01:57.318144+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "driver_request": "What is my current speed and driving mode?",
+    "validated_proposals": [],
+    "rejected_proposals": [
+      {
+        "error_type": "ValidationError",
+        "reason": "1 validation error for GetVehicleStatusRequest\nfields.0\n  Input should be 'battery_soc', 'estimated_range_km', 'vehicle_speed_kmh', 'vehicle_mode', 'cabin_temperature' or 'target_temperature' [type=enum, input_value='speed', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum"
+      }
+    ],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-fde7f92e-9192-47b8-b94d-8675ebc1b250",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-ebf92496-dda0-4aeb-845b-21284a95d272",
+                "type": "function",
+                "function": {
+                  "name": "get_vehicle_status",
+                  "arguments": "{\"fields\":[\"speed\",\"vehicle_mode\"]}"
+                }
+              }
+            ],
+            "role": "assistant"
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749316,
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1286,
+        "completion_tokens": 23,
+        "total_tokens": 1309,
+        "prompt_tokens_details": {
+          "cached_tokens": 1248
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "STATUS_006",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_vehicle_status",
+    "expected_arguments": {
+      "fields": [
+        "vehicle_speed_kmh",
+        "vehicle_mode"
+      ]
+    },
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 1,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.6139884160002111,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:01:57.318092Z"
+  },
+  "vehicle_executed": false
+}

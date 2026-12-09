@@ -1,0 +1,84 @@
+{
+  "case_id": "STATUS_002",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "timestamp": "2026-12-08T17:01:54.973743+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "driver_request": "What's my remaining driving range?",
+    "validated_proposals": [],
+    "rejected_proposals": [
+      {
+        "error_type": "ValidationError",
+        "reason": "1 validation error for GetVehicleStatusRequest\nfields.0\n  Input should be 'battery_soc', 'estimated_range_km', 'vehicle_speed_kmh', 'vehicle_mode', 'cabin_temperature' or 'target_temperature' [type=enum, input_value='estimated_driving_range', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum"
+      }
+    ],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-31a28979-6769-4967-a0fe-92078c36fe1b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-8b4d67f2-9c4e-4cff-9174-851425c5a519",
+                "type": "function",
+                "function": {
+                  "name": "get_vehicle_status",
+                  "arguments": "{\"fields\":[\"estimated_driving_range\"]}"
+                }
+              }
+            ],
+            "role": "assistant"
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749314,
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1285,
+        "completion_tokens": 21,
+        "total_tokens": 1306,
+        "prompt_tokens_details": {
+          "cached_tokens": 1248
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "STATUS_002",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_vehicle_status",
+    "expected_arguments": {
+      "fields": [
+        "estimated_range_km"
+      ]
+    },
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 1,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.523210860999825,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:01:54.973706Z"
+  },
+  "vehicle_executed": false
+}

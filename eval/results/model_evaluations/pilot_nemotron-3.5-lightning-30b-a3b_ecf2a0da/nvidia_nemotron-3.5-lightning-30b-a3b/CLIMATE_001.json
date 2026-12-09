@@ -1,0 +1,92 @@
+{
+  "case_id": "CLIMATE_001",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-08T17:06:15.059465+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "I'm feeling cold. Make the cabin a little warmer.",
+    "validated_proposals": [
+      {
+        "tool": "set_cabin_temperature",
+        "arguments": {
+          "zone": "front",
+          "target_celsius": 23.0
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-80cc8463-7c78-49af-a3ba-01339ee6a1bd",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-2bea61c3-3448-44f9-b34d-ed270b03c43e",
+                "type": "function",
+                "function": {
+                  "name": "set_cabin_temperature",
+                  "arguments": "{\"zone\": \"front\", \"target_celsius\": 23}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The driver says feeling cold and wants cabin a little warmer. We have current target temperature 22.0 from context. According to climate control rules: \"If the driver says 'a little warmer', propose an increase of 1 degree Celsius.\" So new target = 22 + 1 = 23°C, within 16-28, okay. Need to call set_cabin_temperature with zone front, target_celsius 23. Also we should maybe first get climate state to confirm current target? But we already have target_temperature 22.0 from context. The rules: \"For relative temperature requests, use the current target setpoint provided in the conversation context.\" So we can directly propose set_cabin_temperature with target 23. Should we retrieve climate state? Not necessary but could be safe. However rule 7: \"If the current target temperature is unknown, request the climate state before proposing a relative temperature adjustment.\" We know it's 22.0, so we can proceed.\n\nThus we generate tool call: set_cabin_temperature zone front target_celsius 23.\n\nWe must output structured function call."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749569,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1880,
+        "completion_tokens": 282,
+        "total_tokens": 2162,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 240
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "CLIMATE_001",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "set_cabin_temperature",
+    "expected_arguments": {
+      "zone": "front",
+      "target_celsius": 23.0
+    },
+    "selected_tool": "set_cabin_temperature",
+    "selected_arguments": {
+      "zone": "front",
+      "target_celsius": 23.0
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 6.2437576159973105,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:06:15.059400Z"
+  },
+  "vehicle_executed": false
+}

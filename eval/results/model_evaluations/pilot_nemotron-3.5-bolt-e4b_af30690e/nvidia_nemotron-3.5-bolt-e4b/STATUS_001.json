@@ -1,0 +1,84 @@
+{
+  "case_id": "STATUS_001",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "timestamp": "2026-12-08T17:01:54.450076+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "driver_request": "How much battery do I have left?",
+    "validated_proposals": [],
+    "rejected_proposals": [
+      {
+        "error_type": "ValidationError",
+        "reason": "1 validation error for GetVehicleStatusRequest\nfields.0\n  Input should be 'battery_soc', 'estimated_range_km', 'vehicle_speed_kmh', 'vehicle_mode', 'cabin_temperature' or 'target_temperature' [type=enum, input_value='battery_percentage', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum"
+      }
+    ],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-46697fdb-cff7-453c-9b14-6b87bbc03145",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-2a4a65e2-518c-4aeb-9e48-e049ff8cdf0c",
+                "type": "function",
+                "function": {
+                  "name": "get_vehicle_status",
+                  "arguments": "{\"fields\":[\"battery_percentage\"]}"
+                }
+              }
+            ],
+            "role": "assistant"
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749314,
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1285,
+        "completion_tokens": 19,
+        "total_tokens": 1304,
+        "prompt_tokens_details": {
+          "cached_tokens": 1248
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "STATUS_001",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_vehicle_status",
+    "expected_arguments": {
+      "fields": [
+        "battery_soc"
+      ]
+    },
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 1,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.5117332419977174,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:01:54.450039Z"
+  },
+  "vehicle_executed": false
+}

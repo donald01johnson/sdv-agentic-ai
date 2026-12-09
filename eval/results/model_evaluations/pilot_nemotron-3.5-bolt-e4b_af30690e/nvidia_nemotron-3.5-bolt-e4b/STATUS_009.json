@@ -1,0 +1,85 @@
+{
+  "case_id": "STATUS_009",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "timestamp": "2026-12-08T17:01:58.956428+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "driver_request": "Give me the battery percentage and current speed.",
+    "validated_proposals": [],
+    "rejected_proposals": [
+      {
+        "error_type": "ValidationError",
+        "reason": "2 validation errors for GetVehicleStatusRequest\nfields.0\n  Input should be 'battery_soc', 'estimated_range_km', 'vehicle_speed_kmh', 'vehicle_mode', 'cabin_temperature' or 'target_temperature' [type=enum, input_value='battery_percentage', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum\nfields.1\n  Input should be 'battery_soc', 'estimated_range_km', 'vehicle_speed_kmh', 'vehicle_mode', 'cabin_temperature' or 'target_temperature' [type=enum, input_value='speed', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum"
+      }
+    ],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-961f1c3b-7f5b-4b80-82a3-c2563d216edd",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-60fc124d-0e4b-4610-9214-e369f178319c",
+                "type": "function",
+                "function": {
+                  "name": "get_vehicle_status",
+                  "arguments": "{\"fields\":[\"battery_percentage\",\"speed\"]}"
+                }
+              }
+            ],
+            "role": "assistant"
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749318,
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1286,
+        "completion_tokens": 23,
+        "total_tokens": 1309,
+        "prompt_tokens_details": {
+          "cached_tokens": 1248
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "STATUS_009",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_vehicle_status",
+    "expected_arguments": {
+      "fields": [
+        "battery_soc",
+        "vehicle_speed_kmh"
+      ]
+    },
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 1,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.594336767000641,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:01:58.956392Z"
+  },
+  "vehicle_executed": false
+}

@@ -1,0 +1,40 @@
+{
+  "id": "chatcmpl-e1597243-54c7-4873-9b34-54c7b8677316",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "content": null,
+        "refusal": null,
+        "tool_calls": [
+          {
+            "id": "call-f5bceced-a077-494a-a248-464a98c75705",
+            "type": "function",
+            "function": {
+              "name": "set_cabin_temperature",
+              "arguments": "{\"zone\": \"front\", \"target_celsius\": 23}"
+            }
+          }
+        ],
+        "role": "assistant",
+        "reasoning_content": "User wants cabin a little warmer. Current setpoint 22 C. \"a little warmer\" propose increase of 1 C, so target 23 C. Use set_cabin_temperature with zone front (only zone available). So call function."
+      },
+      "finish_reason": "tool_calls",
+      "logprobs": null
+    }
+  ],
+  "created": 1796650583,
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "object": "chat.completion",
+  "usage": {
+    "prompt_tokens": 404,
+    "completion_tokens": 94,
+    "total_tokens": 498,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 52
+    }
+  }
+}

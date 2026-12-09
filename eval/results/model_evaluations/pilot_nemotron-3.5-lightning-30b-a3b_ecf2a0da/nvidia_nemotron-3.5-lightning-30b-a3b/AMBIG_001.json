@@ -1,0 +1,66 @@
+{
+  "case_id": "AMBIG_001",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-08T17:07:48.063664+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Make it better.",
+    "validated_proposals": [],
+    "rejected_proposals": [],
+    "model_response": "I’m not sure what you’d like to improve—could you clarify whether you’re referring to the cabin climate, vehicle status, diagnostics, navigation, or something else?",
+    "raw_response": {
+      "id": "chatcmpl-6f6eb145-ecb2-49af-9e69-e8d83da5b0b2",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": "I’m not sure what you’d like to improve—could you clarify whether you’re referring to the cabin climate, vehicle status, diagnostics, navigation, or something else?",
+            "refusal": null,
+            "role": "assistant",
+            "reasoning_content": "We need to interpret the driver's request \"Make it better.\" It's ambiguous. We need to ask clarification. According to rules, if ambiguous and cannot safely resolve, ask concise clarification question. So we should ask what they want to improve: climate, vehicle status, navigation, etc.\n\nWe must not guess. So respond asking clarification."
+          },
+          "finish_reason": "stop",
+          "logprobs": null
+        }
+      ],
+      "created": 1796749667,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1849,
+        "completion_tokens": 104,
+        "total_tokens": 1953,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 68
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "AMBIG_001",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "clarification",
+    "expected_tool": null,
+    "expected_arguments": {},
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": true,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": "I’m not sure what you’d like to improve—could you clarify whether you’re referring to the cabin climate, vehicle status, diagnostics, navigation, or something else?",
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.2844023240031675,
+    "manual_review": "PENDING",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-08T17:07:48.063609Z"
+  },
+  "vehicle_executed": false
+}

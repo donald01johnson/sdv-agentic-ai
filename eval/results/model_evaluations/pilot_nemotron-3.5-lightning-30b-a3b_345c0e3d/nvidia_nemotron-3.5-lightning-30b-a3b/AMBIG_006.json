@@ -1,0 +1,81 @@
+{
+  "case_id": "AMBIG_006",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T07:17:20.719393+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Fix that warning.",
+    "validated_proposals": [],
+    "rejected_proposals": [
+      {
+        "error_type": "ValidationError",
+        "reason": "1 validation error for GetDiagnosticSummaryRequest\nalert_id\n  Value error, Use JSON null or omit alert_id to request all diagnostic alerts. [type=value_error, input_value='None', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+      }
+    ],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-b4d6ff5f-377e-40ea-a342-b5f56c61d72e",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-931cee6d-7ee9-42e5-9462-d07111eda8f3",
+                "type": "function",
+                "function": {
+                  "name": "get_diagnostic_summary",
+                  "arguments": "{\"alert_id\": \"None\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "We need to understand what warning. The user says \"Fix that warning.\" Likely referring to a diagnostic alert. We need to get diagnostic summary to see active warnings. Use get_diagnostic_summary with no alert_id to retrieve all. Then respond accordingly. We must not claim to fix, just propose? According to rules: For diagnostic queries, use get_diagnostic_summary. Do not invent fault codes. Do not claim that a diagnostic alert has been resolved. So we should retrieve summary, then ask which warning? Or if there is a warning, we could propose something? But \"Fix that warning\" might be a request to clear it, but we cannot clear. We can only retrieve. So we should get diagnostic summary, then respond with info and ask for clarification. Let's call get_diagnostic_summary with no alert_id."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796800637,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 1849,
+        "completion_tokens": 199,
+        "total_tokens": 2048,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 170
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "AMBIG_006",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "clarification",
+    "expected_tool": null,
+    "expected_arguments": {},
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 1,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 3.174118636000003,
+    "manual_review": "FAIL",
+    "reviewer_notes": "FAIL: Expected a clarification question for the ambiguous request, but the baseline model attempted diagnostic tool handling instead. This frozen V3 baseline result is retained unchanged for comparison; later remediation evidence is recorded separately.",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T07:17:20.719330Z"
+  },
+  "vehicle_executed": false
+}
