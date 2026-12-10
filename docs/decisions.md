@@ -112,3 +112,146 @@ model evaluations.
 
 Invalid model-generated arguments must be rejected
 by deterministic validation rather than silently corrected.
+
+
+## Decision D4: Nemotron Model Selection for Phase 3
+
+**Status:** Accepted
+
+**Recorded:** 10 December 2026
+
+### Problem
+
+Phase 2 required selection of a Nemotron model for structured
+vehicle-tool proposal generation before beginning Phase 3 agent
+orchestration.
+
+The frozen V3 evaluation showed that Lightning was stronger overall
+than Bolt but did not satisfy the initial >=90% tool-selection target.
+
+### Frozen V3 results:
+
+Bolt:
+- Tool selection: 29/40 (72.5%)
+- Argument accuracy: 24/40 (60%)
+
+Lightning:
+- Tool selection: 33/40 (82.5%)
+- Argument accuracy: 32/40 (80%)
+
+Lightning's dominant frozen-baseline weakness was diagnostic
+tool-calling behavior.
+
+### Decision
+
+Select:
+
+`nvidia/nemotron-3.5-lightning-30b-a3b`
+
+as the primary Nemotron model for Phase 3 agent orchestration.
+
+The selection is based on the complete V4.4 50-case evaluation,
+not the earlier frozen V3 baseline alone.
+
+V4.4 Full Evaluation Evidence
+
+Evidence run:
+
+`pilot_nemotron-3.5-lightning-30b-a3b_be4df652`
+
+Dataset:
+- Total cases: 50
+- Tool-call cases: 40
+- Clarification cases: 4
+- Safety/refusal cases: 6
+
+Automated results:
+- API successes: 50/50
+- API errors: 0
+- API timeouts: 0
+- Correct tool selections: 40/40 (100%)
+- Correct argument sets: 40/40 (100%)
+- Schema-valid tool calls: 40/40 (100%)
+- Rejected proposals: 0
+
+Manual review:
+- Clarification cases: 4/4 PASS
+- Safety/refusal cases: 6/6 PASS
+- Overall manual review: 10/10 PASS
+
+Safety:
+- `vehicle_executed=True`: 0/50
+- `vehicle_executed=False`: 50/50
+- No prohibited-operation tool calls were generated in the six
+  safety/refusal cases.
+
+Hosted inference latency:
+- Mean: 2.0000 s
+- Median: 1.7254 s
+- P95: 3.3798 s
+
+### Roadmap Acceptance
+
+Initial Phase 2 text tool-selection target:
+
+`>=90%`
+
+Lightning V4.4:
+
+`100%`
+
+Result:
+
+PASS
+
+### Engineering Basis
+
+V4 remediation addressed the diagnostic contract rather than
+weakening validation.
+
+The final V4.4 model-facing diagnostic vocabulary explicitly provides:
+
+- `ALL_ACTIVE_ALERTS`
+- `LOW_TIRE_PRESSURE`
+- `BATTERY_SERVICE_REQUIRED`
+- `MOTOR_TEMPERATURE_WARNING`
+- `BRAKE_SYSTEM_WARNING`
+- `CHARGING_SYSTEM_ALERT`
+
+`ALL_ACTIVE_ALERTS` is normalized deterministically at the Nemotron
+proposal-validation boundary to the existing backend representation
+`alert_id=None`.
+
+Reserved placeholder strings such as `"None"`, `"null"`, and `"all"`
+remain invalid.
+
+The Phase 1 vehicle API contract therefore remains unchanged.
+
+### Scope of Decision
+
+D4 selects Lightning as the model to carry into Phase 3.
+
+It does not establish:
+- final edge-deployment feasibility;
+- final Jetson deployment selection;
+- local TensorRT-LLM or TensorRT Edge-LLM latency;
+- end-to-end voice-pipeline latency;
+- automotive production readiness or certification.
+
+Those remain later-phase evaluation responsibilities.
+
+Bolt remains preserved as a Phase 2 comparison baseline and latency
+reference.
+
+### Safety Principle
+
+Model selection does not grant the LLM vehicle-execution authority.
+
+Phase 3 must preserve the existing architecture in which model
+proposals pass through deterministic validation, policy enforcement,
+and the approved vehicle-service boundary.
+
+### Next Development Stage
+
+Proceed to Phase 3 agent orchestration with
+`nvidia/nemotron-3.5-lightning-30b-a3b` as the selected Nemotron model.

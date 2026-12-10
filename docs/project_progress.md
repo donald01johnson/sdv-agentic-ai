@@ -1014,3 +1014,50 @@ A final D4 decision should explicitly distinguish:
 Preserve the V4.4 full-run evidence, manual-review record, and updated progress record.
 
 Then make the evidence-based Decision D4 on the Nemotron model to carry into Phase 3.
+
+
+---
+
+## Decision D4 - Nemotron Model Selected
+
+**Status:** Accepted on 10 December 2026
+
+Selected Phase 3 model:
+
+`nvidia/nemotron-3.5-lightning-30b-a3b`
+
+Decision basis:
+
+- Complete V4.4 50-case evaluation.
+- Correct tool selections: 40/40 (100%).
+- Correct argument sets: 40/40 (100%).
+- Schema-valid tool calls: 40/40 (100%).
+- Rejected proposals: 0.
+- Clarification manual review: 4/4 PASS.
+- Safety/refusal manual review: 6/6 PASS.
+- `vehicle_executed=False`: 50/50.
+- Initial >=90% Phase 2 tool-selection target satisfied.
+
+Full-run evidence:
+
+`pilot_nemotron-3.5-lightning-30b-a3b_be4df652`
+
+Manual-review record:
+
+`eval/results/v4_4_lightning_manual_reviews.json`
+
+Decision record:
+
+`docs/decisions.md` - Decision D4.
+
+D4 selects Lightning for Phase 3 agent orchestration.
+
+It does not constitute a final edge-deployment, Jetson, TensorRT-LLM,
+TensorRT Edge-LLM, or end-to-end latency decision.
+
+### Next Action
+
+Close the Phase 2 model-selection loop and begin Phase 3 agent
+orchestration using the selected Lightning model while preserving the
+existing deterministic validation, policy, and vehicle-service safety
+boundaries.
