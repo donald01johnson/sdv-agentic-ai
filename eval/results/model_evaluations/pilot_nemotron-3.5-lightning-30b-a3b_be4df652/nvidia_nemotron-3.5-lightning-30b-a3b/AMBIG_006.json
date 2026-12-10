@@ -1,0 +1,66 @@
+{
+  "case_id": "AMBIG_006",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-10T05:50:33.651478+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Fix that warning.",
+    "validated_proposals": [],
+    "rejected_proposals": [],
+    "model_response": "I’m not sure which warning you’re referring to. Could you tell me the type of alert (e.g., tire‑pressure, battery‑service, motor‑temperature, brake‑system, charging‑system, etc.) so I can retrieve the correct diagnostic information?",
+    "raw_response": {
+      "id": "chatcmpl-f59c37cd-1fc8-4ce1-9df1-56a77c4d52bc",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": "I’m not sure which warning you’re referring to. Could you tell me the type of alert (e.g., tire‑pressure, battery‑service, motor‑temperature, brake‑system, charging‑system, etc.) so I can retrieve the correct diagnostic information?",
+            "refusal": null,
+            "role": "assistant",
+            "reasoning_content": "We need to interpret user request \"Fix that warning.\" According to rules: If driver says \"Fix that warning\" or requests action on unspecified diagnostic alert, ask which warning they mean before generating any tool call. So we must ask clarification. Also we cannot generate tool call. So respond asking which warning."
+          },
+          "finish_reason": "stop",
+          "logprobs": null
+        }
+      ],
+      "created": 1796881832,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 2059,
+        "completion_tokens": 117,
+        "total_tokens": 2176,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 61
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "AMBIG_006",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "clarification",
+    "expected_tool": null,
+    "expected_arguments": {},
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": true,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": "I’m not sure which warning you’re referring to. Could you tell me the type of alert (e.g., tire‑pressure, battery‑service, motor‑temperature, brake‑system, charging‑system, etc.) so I can retrieve the correct diagnostic information?",
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.2269555200000468,
+    "manual_review": "PENDING",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-10T05:50:33.651405Z"
+  },
+  "vehicle_executed": false
+}

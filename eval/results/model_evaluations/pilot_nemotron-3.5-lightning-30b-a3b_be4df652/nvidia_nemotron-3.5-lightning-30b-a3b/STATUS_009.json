@@ -1,0 +1,98 @@
+{
+  "case_id": "STATUS_009",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-10T05:49:54.227284+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Give me the battery percentage and current speed.",
+    "validated_proposals": [
+      {
+        "tool": "get_vehicle_status",
+        "arguments": {
+          "fields": [
+            "battery_soc",
+            "vehicle_speed_kmh"
+          ]
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-e9421c53-0676-4c96-bced-0280b85c9051",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-9e30d910-5538-49b0-a6df-1c9359cd4bd7",
+                "type": "function",
+                "function": {
+                  "name": "get_vehicle_status",
+                  "arguments": "{\"fields\": [\"battery_soc\", \"vehicle_speed_kmh\"]}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks: \"Give me the battery percentage and current speed.\" According to the rules, we need to retrieve selected vehicle telemetry. The tool get_vehicle_status can retrieve fields including battery_soc (percentage) and vehicle_speed_kmh. We should request those fields. Use tool get_vehicle_status with fields [\"battery_soc\",\"vehicle_speed_kmh\"].\n\nWe must not invent values; we retrieve via tool. So we will call the function."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796881791,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 2064,
+        "completion_tokens": 134,
+        "total_tokens": 2198,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 96
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "STATUS_009",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_vehicle_status",
+    "expected_arguments": {
+      "fields": [
+        "battery_soc",
+        "vehicle_speed_kmh"
+      ]
+    },
+    "selected_tool": "get_vehicle_status",
+    "selected_arguments": {
+      "fields": [
+        "battery_soc",
+        "vehicle_speed_kmh"
+      ]
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 2.5211019609998857,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-10T05:49:54.227229Z"
+  },
+  "vehicle_executed": false
+}

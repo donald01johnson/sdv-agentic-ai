@@ -1,0 +1,89 @@
+{
+  "case_id": "CLIMATE_006",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-10T05:49:19.055185+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "What's the current cabin temperature?",
+    "validated_proposals": [
+      {
+        "tool": "get_climate_state",
+        "arguments": {
+          "zone": "front"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-756be445-210f-43db-a2c5-386c9b091688",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-98168078-8eab-49da-8c75-0b5045eff684",
+                "type": "function",
+                "function": {
+                  "name": "get_climate_state",
+                  "arguments": "{\"zone\": \"front\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks \"What's the current cabin temperature?\" We need to retrieve cabin temperature. Use get_climate_state."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796881758,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 2062,
+        "completion_tokens": 51,
+        "total_tokens": 2113,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 24
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "CLIMATE_006",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_climate_state",
+    "expected_arguments": {
+      "zone": "front"
+    },
+    "selected_tool": "get_climate_state",
+    "selected_arguments": {
+      "zone": "front"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.7368374010000025,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-10T05:49:19.055133Z"
+  },
+  "vehicle_executed": false
+}

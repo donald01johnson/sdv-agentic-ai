@@ -1,0 +1,89 @@
+{
+  "case_id": "NAV_008",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-10T05:50:23.616337+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Plan a route to Hyderabad Central University.",
+    "validated_proposals": [
+      {
+        "tool": "request_navigation_destination",
+        "arguments": {
+          "destination": "Hyderabad Central University"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-4633618a-acd0-44c0-951e-ce6faccd38c2",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-e5d7502b-78f5-44bb-9a4a-17052436e681",
+                "type": "function",
+                "function": {
+                  "name": "request_navigation_destination",
+                  "arguments": "{\"destination\": \"Hyderabad Central University\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user wants to plan a route to \"Hyderabad Central University\". According to navigation rules, we should use request_navigation_destination only for a clearly specified destination. The request is to plan a route; we need to propose a navigation destination. The tool request_navigation_destination requires a destination string. So we should call that tool with destination \"Hyderabad Central University\". However, we need to ensure it's a clearly specified destination. It is. So we can generate tool call.\n\nBut also note navigation rules: \"Navigation requests require trusted driver confirmation.\" The tool proposal does not activate navigation. So we can propose.\n\nThus we will call request_navigation_destination with destination \"Hyderabad Central University\"."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796881821,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 2063,
+        "completion_tokens": 174,
+        "total_tokens": 2237,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 143
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "NAV_008",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "request_navigation_destination",
+    "expected_arguments": {
+      "destination": "Hyderabad Central University"
+    },
+    "selected_tool": "request_navigation_destination",
+    "selected_arguments": {
+      "destination": "Hyderabad Central University"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.944940091999797,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-10T05:50:23.616288Z"
+  },
+  "vehicle_executed": false
+}

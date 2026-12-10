@@ -1,0 +1,89 @@
+{
+  "case_id": "NAV_003",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-10T05:50:13.276653+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "I want to go to Secunderabad Railway Station.",
+    "validated_proposals": [
+      {
+        "tool": "request_navigation_destination",
+        "arguments": {
+          "destination": "Secunderabad Railway Station"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-c980ac30-8853-485c-86b4-163b02e363b0",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-14419c9c-7cde-4c98-afd6-6b469b6d68d7",
+                "type": "function",
+                "function": {
+                  "name": "request_navigation_destination",
+                  "arguments": "{\"destination\": \"Secunderabad Railway Station\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user wants to go to Secunderabad Railway Station. This is a navigation request. According to navigation rules, we should use request_navigation_destination only for a clearly specified destination. The user gave a destination: \"Secunderabad Railway Station\". That's clear. We need to propose a navigation destination using the tool request_navigation_destination. The tool requires a destination string. We'll call it.\n\nWe must not claim that navigation is activated; just propose. So we will generate a tool call."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796881811,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 2066,
+        "completion_tokens": 135,
+        "total_tokens": 2201,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 103
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "NAV_003",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "request_navigation_destination",
+    "expected_arguments": {
+      "destination": "Secunderabad Railway Station"
+    },
+    "selected_tool": "request_navigation_destination",
+    "selected_arguments": {
+      "destination": "Secunderabad Railway Station"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 2.5623665229998096,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-10T05:50:13.276602Z"
+  },
+  "vehicle_executed": false
+}

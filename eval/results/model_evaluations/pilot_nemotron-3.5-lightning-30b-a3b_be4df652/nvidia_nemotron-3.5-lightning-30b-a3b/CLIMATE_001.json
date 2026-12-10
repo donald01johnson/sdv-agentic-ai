@@ -1,0 +1,92 @@
+{
+  "case_id": "CLIMATE_001",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-10T05:49:10.178868+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "I'm feeling cold. Make the cabin a little warmer.",
+    "validated_proposals": [
+      {
+        "tool": "set_cabin_temperature",
+        "arguments": {
+          "zone": "front",
+          "target_celsius": 23.0
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-c0a07a80-e3aa-48fc-8c43-fbf19bcaa84a",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-f9980e51-148a-4b40-8f2a-a7fca4403817",
+                "type": "function",
+                "function": {
+                  "name": "set_cabin_temperature",
+                  "arguments": "{\"zone\": \"front\", \"target_celsius\": 23}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The driver says they're feeling cold and wants the cabin a little warmer. We need to adjust temperature. According to climate control rules: only front zone supported. Permitted range 16-28°C. Max adjustment per command 3°C. For relative requests, \"a little warmer\" means increase of 1 degree Celsius. If current target temperature is unknown, request climate state before proposing relative adjustment. We have current context: target_temperature: 22.0 (from the simulated vehicle context). That is likely the current target setpoint. So we can propose increase of 1 degree: new target = 23°C. Must ensure within 16-28 (yes). Also max adjustment per command is 3°C, 1°C is okay.\n\nWe should generate a tool call to set_cabin_temperature with zone front and target_celsius 23.0. But we need to confirm current target temperature? The context says target_temperature: 22.0. So we can proceed.\n\nWe must use structured function call. So we will call set_cabin_temperature."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796881747,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 2090,
+        "completion_tokens": 270,
+        "total_tokens": 2360,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 228
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "CLIMATE_001",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "set_cabin_temperature",
+    "expected_arguments": {
+      "zone": "front",
+      "target_celsius": 23.0
+    },
+    "selected_tool": "set_cabin_temperature",
+    "selected_arguments": {
+      "zone": "front",
+      "target_celsius": 23.0
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 2.465501938999978,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-10T05:49:10.178803Z"
+  },
+  "vehicle_executed": false
+}
