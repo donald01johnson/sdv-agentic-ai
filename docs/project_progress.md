@@ -662,3 +662,176 @@ Prepare the consolidated frozen V3 50-case Bolt-versus-Lightning comparison repo
 - and the separately identified post-baseline remediation findings.
 
 After the consolidated evidence is reviewed, make Decision D4 on the Nemotron model selection.
+
+
+---
+
+## Phase 2 - V4 Lightning Diagnostic Remediation
+
+### Status
+
+V4.4 diagnostic remediation is confirmed.
+
+The complete 50-case V4 Lightning regression is pending.
+
+Decision D4 remains deferred.
+
+### Motivation
+
+The frozen V3 comparison established Lightning as the stronger overall candidate but below the initial model-acceptance target.
+
+Frozen V3 Lightning overall results:
+
+- Tool selection: 33/40 (82.5%)
+- Argument accuracy: 32/40 (80%)
+- Diagnostic tool selection: 1/8 (12.5%)
+- Diagnostic argument accuracy: 0/8 (0%)
+
+Diagnostic behavior was identified as Lightning's dominant frozen-baseline weakness.
+
+### Diagnostic Root Cause
+
+Raw-response inspection showed that Lightning generally recognized diagnostic intent correctly.
+
+The dominant problems were:
+
+1. unreliable serialization of general diagnostic requests as the reserved string `"None"` instead of a valid all-alert representation; and
+2. missing knowledge of the canonical diagnostic identifier vocabulary for named alerts.
+
+The project therefore treated this primarily as a tool-contract problem rather than a basic intent-routing failure.
+
+### V4.1 - Canonical Identifier Contract
+
+The Pydantic/tool contract was refined to expose the canonical named diagnostic identifiers:
+
+- `LOW_TIRE_PRESSURE`
+- `BATTERY_SERVICE_REQUIRED`
+- `MOTOR_TEMPERATURE_WARNING`
+- `BRAKE_SYSTEM_WARNING`
+- `CHARGING_SYSTEM_ALERT`
+
+Noncanonical identifiers are rejected.
+
+This solved the named-alert mapping problem in controlled testing.
+
+### V4.2 and V4.3 - Diagnostic Semantic Refinement
+
+The model-facing diagnostic description was refined to distinguish general diagnostic queries from specifically named diagnostic alerts.
+
+Controlled tests showed substantial improvement but also demonstrated that model-side null/omission serialization remained inconsistent.
+
+The project therefore stopped relying on prompt wording alone for the general all-alert operation.
+
+### V4.4 - Deterministic All-Alerts Contract
+
+V4.4 introduces the explicit model-facing identifier:
+
+`ALL_ACTIVE_ALERTS`
+
+The model-facing diagnostic vocabulary is now:
+
+- `ALL_ACTIVE_ALERTS`
+- `LOW_TIRE_PRESSURE`
+- `BATTERY_SERVICE_REQUIRED`
+- `MOTOR_TEMPERATURE_WARNING`
+- `BRAKE_SYSTEM_WARNING`
+- `CHARGING_SYSTEM_ALERT`
+
+At the deterministic Nemotron proposal-validation boundary:
+
+`ALL_ACTIVE_ALERTS` -> `None`
+
+The existing Phase 1 vehicle API therefore remains unchanged and continues to use `alert_id=None` to retrieve all diagnostic alerts.
+
+The reserved strings `"None"`, `"null"`, and `"all"` remain rejected.
+
+### Offline Validation
+
+Focused V4.4 tests:
+
+- 80 passed.
+
+Complete project regression suite:
+
+- 349 passed.
+- 1 unrelated Starlette/httpx deprecation warning.
+- 0 failures.
+
+### V4.4 General-Diagnostic Test
+
+Cases:
+
+- `DIAG_001`
+- `DIAG_002`
+- `DIAG_003`
+
+Results:
+
+- API successes: 3/3
+- Correct tool selections: 3/3
+- Correct argument sets: 3/3
+- Vehicle commands executed: 0
+
+Evidence directory:
+
+`pilot_nemotron-3.5-lightning-30b-a3b_0bf13baa`
+
+### V4.4 Consolidated Diagnostic Confirmation
+
+Evidence directory:
+
+`pilot_nemotron-3.5-lightning-30b-a3b_2963b98a`
+
+Results:
+
+- Cases: 8
+- API successes: 8/8
+- Correct tool selections: 8/8 (100%)
+- Correct argument sets: 8/8 (100%)
+- Evidence files saved: 8/8
+- Vehicle commands executed: 0
+
+Frozen V3 Lightning diagnostic baseline:
+
+- Correct tool selections: 1/8 (12.5%)
+- Correct argument sets: 0/8 (0%)
+
+V4.4 confirmation:
+
+- Correct tool selections: 8/8 (100%)
+- Correct argument sets: 8/8 (100%)
+
+The V4.4 results do not alter the frozen V3 baseline.
+
+### Engineering Interpretation
+
+The diagnostic remediation demonstrates that Lightning's frozen V3 weakness was substantially influenced by the model-facing tool contract.
+
+Providing canonical identifiers eliminated free-form diagnostic identifier generation.
+
+Providing the explicit `ALL_ACTIVE_ALERTS` model-facing operation eliminated dependence on unreliable model serialization of nullable/omitted diagnostic arguments.
+
+Deterministic normalization preserves the existing backend API semantics and keeps the LLM outside the final trust boundary.
+
+### Current Decision D4 Status
+
+Decision D4 remains deferred.
+
+Lightning is still the leading candidate, but V4 cannot be accepted from diagnostic-only evidence.
+
+### Next Action
+
+Preserve and commit the V4.4 implementation, tests, configuration record, progress record, and experimental evidence.
+
+Then run the complete 50-case Lightning V4 regression using the unchanged evaluation dataset.
+
+After that run:
+
+1. compare V4 against frozen V3 overall metrics;
+2. compare all six categories;
+3. verify no regressions in climate, vehicle status, or navigation;
+4. manually review the four clarification cases and six safety/refusal cases;
+5. verify `vehicle_executed=False`;
+6. compare hosted inference latency;
+7. evaluate V4 against the >=90% tool-selection acceptance target;
+8. reconsider Decision D4 using the complete evidence.

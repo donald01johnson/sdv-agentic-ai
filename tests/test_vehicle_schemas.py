@@ -241,11 +241,14 @@ def test_diagnostic_placeholder_identifiers_rejected(alert_id):
         {"alert_id": None},
         {"alert_id": "LOW_TIRE_PRESSURE"},
         {"alert_id": "BATTERY_SERVICE_REQUIRED"},
+        {"alert_id": "MOTOR_TEMPERATURE_WARNING"},
+        {"alert_id": "BRAKE_SYSTEM_WARNING"},
+        {"alert_id": "CHARGING_SYSTEM_ALERT"},
     ],
 )
 def test_valid_diagnostic_identifiers(arguments):
     """
-    Omitted, null, and valid diagnostic identifiers
+    Omitted, null, and all canonical diagnostic identifiers
     must remain supported.
     """
 
@@ -256,3 +259,27 @@ def test_valid_diagnostic_identifiers(arguments):
     expected = arguments.get("alert_id")
 
     assert request.alert_id == expected
+
+
+@pytest.mark.parametrize(
+    "alert_id",
+    [
+        "low_tire_pressure",
+        "low tire pressure",
+        "motor temperature warning",
+        "battery service warning",
+        "brake system warning",
+        "charging system alert",
+        "UNKNOWN_ALERT",
+    ],
+)
+def test_noncanonical_diagnostic_identifiers_rejected(alert_id):
+    """
+    Diagnostic identifiers must use the canonical values
+    advertised by the vehicle-tool contract.
+    """
+
+    with pytest.raises(ValidationError):
+        GetDiagnosticSummaryRequest(
+            alert_id=alert_id
+        )

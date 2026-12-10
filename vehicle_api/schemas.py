@@ -119,12 +119,23 @@ class SetCabinTemperatureRequest(VehicleToolRequest):
 # Tool 4: Get diagnostic summary
 # --------------------------------------------------
 
+DiagnosticAlertId = Literal[
+    "LOW_TIRE_PRESSURE",
+    "BATTERY_SERVICE_REQUIRED",
+    "MOTOR_TEMPERATURE_WARNING",
+    "BRAKE_SYSTEM_WARNING",
+    "CHARGING_SYSTEM_ALERT",
+]
+
 class GetDiagnosticSummaryRequest(VehicleToolRequest):
 
-    alert_id: str | None = Field(
+    alert_id: DiagnosticAlertId | None = Field(
         default=None,
         max_length=64,
-        description="Optional diagnostic alert identifier.",
+        description=(
+            "Optional canonical diagnostic alert identifier. "
+            "Use JSON null or omit this field to request all alerts."
+        ),
     )
 
     @field_validator("alert_id")

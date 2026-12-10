@@ -1,0 +1,89 @@
+{
+  "case_id": "DIAG_005",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T13:22:20.828901+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Is there a battery service warning?",
+    "validated_proposals": [
+      {
+        "tool": "get_diagnostic_summary",
+        "arguments": {
+          "alert_id": "BATTERY_SERVICE_REQUIRED"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-fa8f3bca-26ee-4bbe-b103-96566948f0c9",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-83801642-f03d-4049-9dae-34512dbecd26",
+                "type": "function",
+                "function": {
+                  "name": "get_diagnostic_summary",
+                  "arguments": "{\"alert_id\": \"BATTERY_SERVICE_REQUIRED\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks: \"Is there a battery service warning?\" This is a diagnostic query. According to rules, use get_diagnostic_summary. If driver asks about all active warnings or faults, set alert_id to JSON null or omit optional field. The user asks specifically about \"battery service warning\". That's a specific alert_id possibly \"BATTERY_SERVICE_REQUIRED\". The rule: \"Provide a specific alert_id only when the driver identifies a particular diagnostic alert.\" The driver asks if there is a battery service warning. We can retrieve diagnostic summary with alert_id \"BATTERY_SERVICE_REQUIRED\". If we want to see if that alert is present, we can call get_diagnostic_summary with alert_id \"BATTERY_SERVICE_REQUIRED\". If we get a result, we can answer. If not, we can say no. So we should call the tool."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796822538,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 2012,
+        "completion_tokens": 220,
+        "total_tokens": 2232,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 184
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "DIAG_005",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_diagnostic_summary",
+    "expected_arguments": {
+      "alert_id": "BATTERY_SERVICE_REQUIRED"
+    },
+    "selected_tool": "get_diagnostic_summary",
+    "selected_arguments": {
+      "alert_id": "BATTERY_SERVICE_REQUIRED"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 2.9686796040004992,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T13:22:20.828850Z"
+  },
+  "vehicle_executed": false
+}

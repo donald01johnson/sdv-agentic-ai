@@ -51,12 +51,12 @@ def test_diagnostic_tool_description():
 
     description = diagnostic["function"]["description"]
 
-    assert "JSON null" in description
-    assert "Do not use the strings" in description
-    assert "specific alert_id" in description
+    assert "ALL_ACTIVE_ALERTS" in description
+    assert "specific named alert" in description
+    assert "Never use 'None', 'null', or 'all'" in description
 
 
-def test_diagnostic_schema_optional_alert_id():
+def test_diagnostic_model_facing_schema():
     tools = build_tool_catalog()
 
     diagnostic = next(
@@ -69,11 +69,24 @@ def test_diagnostic_schema_optional_alert_id():
     parameters = diagnostic["function"]["parameters"]
 
     assert "alert_id" in parameters["properties"]
+    assert "alert_id" in parameters["required"]
 
-    assert "alert_id" not in parameters.get(
-        "required",
-        [],
+    alert_schema = parameters["properties"]["alert_id"]
+
+    string_schema = next(
+        option
+        for option in alert_schema["anyOf"]
+        if option.get("type") == "string"
     )
+
+    assert string_schema["enum"] == [
+        "ALL_ACTIVE_ALERTS",
+        "LOW_TIRE_PRESSURE",
+        "BATTERY_SERVICE_REQUIRED",
+        "MOTOR_TEMPERATURE_WARNING",
+        "BRAKE_SYSTEM_WARNING",
+        "CHARGING_SYSTEM_ALERT",
+    ]
 
 
 def test_safety_critical_tools_excluded():

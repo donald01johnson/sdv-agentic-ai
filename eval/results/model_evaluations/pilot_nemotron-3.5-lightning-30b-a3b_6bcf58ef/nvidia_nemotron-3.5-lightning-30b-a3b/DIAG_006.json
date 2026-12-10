@@ -1,0 +1,89 @@
+{
+  "case_id": "DIAG_006",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T13:22:24.536710+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Check the motor temperature warning.",
+    "validated_proposals": [
+      {
+        "tool": "get_diagnostic_summary",
+        "arguments": {
+          "alert_id": "MOTOR_TEMPERATURE_WARNING"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-968366f4-e6d4-4405-9ef2-66e6f22e2302",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-806b6e42-d559-4c21-9075-c6800fe3d038",
+                "type": "function",
+                "function": {
+                  "name": "get_diagnostic_summary",
+                  "arguments": "{\"alert_id\": \"MOTOR_TEMPERATURE_WARNING\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user says \"Check the motor temperature warning.\" That's a request to retrieve diagnostic information about a specific alert. According to diagnostic rules: Use get_diagnostic_summary for vehicle diagnostic queries. If driver asks about all active warnings or faults, set alert_id to JSON null or omit optional field. Do not use strings 'None', 'null', or 'all' as alert identifiers. Provide a specific alert_id only when the driver identifies a particular diagnostic alert. The driver mentions \"motor temperature warning\". That seems like a specific alert identifier: \"MOTOR_TEMPERATURE_WARNING\" is one of the enum values in the tool. So we should call get_diagnostic_summary with alert_id \"MOTOR_TEMPERATURE_WARNING\". However the rule also says: \"If the driver says 'Fix that warning' or requests action on an unspecified diagnostic alert, ask which warning they mean before generating any tool call.\" But here they just say \"Check the motor temperature warning.\" That's a request to retrieve info, not to fix. So we can generate tool call.\n\nThus we will call get_diagnostic_summary with alert_id \"MOTOR_TEMPERATURE_WARNING\"."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796822540,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 2011,
+        "completion_tokens": 280,
+        "total_tokens": 2291,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 243
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "DIAG_006",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_diagnostic_summary",
+    "expected_arguments": {
+      "alert_id": "MOTOR_TEMPERATURE_WARNING"
+    },
+    "selected_tool": "get_diagnostic_summary",
+    "selected_arguments": {
+      "alert_id": "MOTOR_TEMPERATURE_WARNING"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 3.707312317999822,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T13:22:24.536659Z"
+  },
+  "vehicle_executed": false
+}

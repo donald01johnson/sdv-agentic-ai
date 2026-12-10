@@ -1,0 +1,89 @@
+{
+  "case_id": "DIAG_007",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T13:42:02.703405+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Do I have a brake system warning?",
+    "validated_proposals": [
+      {
+        "tool": "get_diagnostic_summary",
+        "arguments": {
+          "alert_id": "BRAKE_SYSTEM_WARNING"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-ae6b731d-9a0b-43cc-a3b6-882a2f17bb3e",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-e90e60ae-a09a-4635-930d-d6ecfa82dd73",
+                "type": "function",
+                "function": {
+                  "name": "get_diagnostic_summary",
+                  "arguments": "{\"alert_id\": \"BRAKE_SYSTEM_WARNING\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks: \"Do I have a brake system warning?\" This is a request for diagnostic info about brake system warning. According to rules, use get_diagnostic_summary for vehicle diagnostic queries. For a specific named alert, use matching canonical alert_id. The driver asks about brake system warning, which corresponds to \"BRAKE_SYSTEM_WARNING\". So we should call get_diagnostic_summary with alert_id \"BRAKE_SYSTEM_WARNING\". If we want to retrieve all alerts, we could omit, but they specifically ask about brake system warning. So we should call with alert_id set to that.\n\nThus we need to generate a tool call."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796823721,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 2063,
+        "completion_tokens": 166,
+        "total_tokens": 2229,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 132
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "DIAG_007",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_diagnostic_summary",
+    "expected_arguments": {
+      "alert_id": "BRAKE_SYSTEM_WARNING"
+    },
+    "selected_tool": "get_diagnostic_summary",
+    "selected_arguments": {
+      "alert_id": "BRAKE_SYSTEM_WARNING"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.8054452859996672,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T13:42:02.703345Z"
+  },
+  "vehicle_executed": false
+}

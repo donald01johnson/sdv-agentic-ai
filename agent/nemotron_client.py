@@ -77,6 +77,13 @@ def validate_tool_call(
 
     schema_class = TOOL_DEFINITIONS[tool_name]["schema"]
 
+    if (
+        tool_name == "get_diagnostic_summary"
+        and arguments.get("alert_id") == "ALL_ACTIVE_ALERTS"
+    ):
+        arguments = dict(arguments)
+        arguments["alert_id"] = None
+
     validated = schema_class.model_validate(
         arguments
     )

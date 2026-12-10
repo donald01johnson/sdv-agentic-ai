@@ -1,0 +1,83 @@
+{
+  "case_id": "DIAG_001",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T13:22:12.024608+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Are there any active vehicle warnings?",
+    "validated_proposals": [],
+    "rejected_proposals": [
+      {
+        "error_type": "ValidationError",
+        "reason": "1 validation error for GetDiagnosticSummaryRequest\nalert_id\n  Input should be 'LOW_TIRE_PRESSURE', 'BATTERY_SERVICE_REQUIRED', 'MOTOR_TEMPERATURE_WARNING', 'BRAKE_SYSTEM_WARNING' or 'CHARGING_SYSTEM_ALERT' [type=literal_error, input_value='None', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+    ],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-62a0c06a-bde3-4ff3-9f9e-c762436d9caa",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-dab73cb4-c79a-4b35-a10c-5fa7f2769ef9",
+                "type": "function",
+                "function": {
+                  "name": "get_diagnostic_summary",
+                  "arguments": "{\"alert_id\": \"None\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks: \"Are there any active vehicle warnings?\" This is a request for diagnostic alerts. According to the rules, use get_diagnostic_summary. If driver asks about all active warnings or faults, set alert_id to JSON null or omit the optional field. Do not use strings 'None', 'null', or 'all' as alert identifiers. Provide a specific alert_id only when driver identifies a particular diagnostic alert. So we should call get_diagnostic_summary with no alert_id (or null). The tool expects optional alert_id; we can omit it. The schema: alert_id?: any, default \"None\". But we should not send the string \"None\". Probably we can send nothing (omit). Let's call with no arguments? The function expects an object; we can pass {} which will omit alert_id. That should retrieve all alerts.\n\nThus we will call get_diagnostic_summary with {}."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796822529,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 2012,
+        "completion_tokens": 215,
+        "total_tokens": 2227,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 186
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "DIAG_001",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_diagnostic_summary",
+    "expected_arguments": {
+      "alert_id": null
+    },
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 1,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 2.780007502000444,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T13:22:12.024544Z"
+  },
+  "vehicle_executed": false
+}

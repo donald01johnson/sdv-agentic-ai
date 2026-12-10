@@ -98,6 +98,42 @@ def test_valid_vehicle_status_proposal():
     ]
 
 
+def test_all_active_diagnostics_normalized_to_null():
+    call = make_tool_call(
+        "get_diagnostic_summary",
+        {
+            "alert_id": "ALL_ACTIVE_ALERTS",
+        },
+    )
+
+    result = nemotron_client.validate_tool_call(call)
+
+    assert result["tool"] == "get_diagnostic_summary"
+    assert result["arguments"]["alert_id"] is None
+    assert result["validation_status"] == "VALID"
+    assert result["executed"] is False
+
+
+@pytest.mark.parametrize(
+    "alert_id",
+    [
+        "None",
+        "null",
+        "all",
+    ],
+)
+def test_diagnostic_placeholder_strings_remain_rejected(alert_id):
+    call = make_tool_call(
+        "get_diagnostic_summary",
+        {
+            "alert_id": alert_id,
+        },
+    )
+
+    with pytest.raises(ValueError):
+        nemotron_client.validate_tool_call(call)
+
+
 def test_invalid_climate_zone():
 
     call = make_tool_call(

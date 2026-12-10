@@ -14,6 +14,7 @@ IMPORTANT:
 - Pydantic schemas remain the source of truth.
 """
 
+import copy
 import json
 
 from pydantic import BaseModel
@@ -62,20 +63,22 @@ TOOL_DEFINITIONS = {
         "schema": SetCabinTemperatureRequest,
     },
 
-   "get_diagnostic_summary": {
+    "get_diagnostic_summary": {
         "description": (
             "Retrieve simulated vehicle diagnostic alerts. "
-            "If the driver asks about all active warnings or faults, "
-            "set alert_id to JSON null or omit the optional field. "
-            "Do not use the strings 'None', 'null', or 'all' "
-            "as alert identifiers. "
-            "Provide a specific alert_id only when the driver "
-            "identifies a particular diagnostic alert. "
+            "For a general request about whether there are any warnings, "
+            "faults, diagnostic alerts, or fault codes, use alert_id "
+            "'ALL_ACTIVE_ALERTS'. "
+            "A request is specific when the driver names the type of "
+            "alert or warning, such as tire pressure, battery service, "
+            "motor temperature, brake system, or charging system. "
+            "For a specific named alert, use the matching canonical "
+            "alert_id defined by the tool schema. "
+            "Never use 'None', 'null', or 'all' as alert_id. "
             "This is a read-only operation."
         ),
         "schema": GetDiagnosticSummaryRequest,
     },
-
 
     "request_navigation_destination": {
         "description": (
@@ -108,6 +111,30 @@ def build_tool_catalog() -> list[dict]:
         schema_class: type[BaseModel] = definition["schema"]
 
         parameters = schema_class.model_json_schema()
+
+        if tool_name == "get_diagnostic_summary":
+            parameters = copy.deepcopy(parameters)
+
+            alert_schema = parameters["properties"]["alert_id"]
+
+            string_schema = next(
+                option
+                for option in alert_schema["anyOf"]
+                if option.get("type") == "string"
+            )
+
+            string_schema["enum"] = [
+                "ALL_ACTIVE_ALERTS",
+                "LOW_TIRE_PRESSURE",
+                "BATTERY_SERVICE_REQUIRED",
+                "MOTOR_TEMPERATURE_WARNING",
+                "BRAKE_SYSTEM_WARNING",
+                "CHARGING_SYSTEM_ALERT",
+            ]
+
+            alert_schema.pop("default", None)
+
+            parameters["required"] = ["alert_id"]
 
         tools.append({
             "type": "function",

@@ -1,0 +1,89 @@
+{
+  "case_id": "DIAG_008",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "timestamp": "2026-12-09T13:42:52.190796+00:00",
+  "response": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "driver_request": "Show me the status of the charging system alert.",
+    "validated_proposals": [
+      {
+        "tool": "get_diagnostic_summary",
+        "arguments": {
+          "alert_id": "CHARGING_SYSTEM_ALERT"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-e23bbf42-6b71-4317-a3f9-ff4b074734d7",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "content": null,
+            "refusal": null,
+            "tool_calls": [
+              {
+                "id": "call-5fd881db-d83c-4a62-a9a8-d6d581c7a3b8",
+                "type": "function",
+                "function": {
+                  "name": "get_diagnostic_summary",
+                  "arguments": "{\"alert_id\": \"CHARGING_SYSTEM_ALERT\"}"
+                }
+              }
+            ],
+            "role": "assistant",
+            "reasoning_content": "The user asks: \"Show me the status of the charging system alert.\" This is a request for diagnostic info about a specific alert: \"charging system alert\". According to diagnostic rules: Use get_diagnostic_summary for vehicle diagnostic queries. For a specific named alert, use matching canonical alert_id defined by tool schema. The canonical alert IDs include \"CHARGING_SYSTEM_ALERT\". So we should call get_diagnostic_summary with alert_id \"CHARGING_SYSTEM_ALERT\". The user wants status of that alert. So we need to retrieve diagnostic summary for that alert. Use tool."
+          },
+          "finish_reason": "tool_calls",
+          "logprobs": null
+        }
+      ],
+      "created": 1796823770,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "object": "chat.completion",
+      "usage": {
+        "prompt_tokens": 2065,
+        "completion_tokens": 157,
+        "total_tokens": 2222,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 122
+        }
+      }
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "DIAG_008",
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_diagnostic_summary",
+    "expected_arguments": {
+      "alert_id": "CHARGING_SYSTEM_ALERT"
+    },
+    "selected_tool": "get_diagnostic_summary",
+    "selected_arguments": {
+      "alert_id": "CHARGING_SYSTEM_ALERT"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.9460210479992384,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-09T13:42:52.190732Z"
+  },
+  "vehicle_executed": false
+}
