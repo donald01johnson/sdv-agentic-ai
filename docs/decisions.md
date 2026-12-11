@@ -255,3 +255,163 @@ and the approved vehicle-service boundary.
 
 Proceed to Phase 3 agent orchestration with
 `nvidia/nemotron-3.5-lightning-30b-a3b` as the selected Nemotron model.
+
+
+Decision D9: Replace NeMo Agent Toolkit Phase 3 Integration
+
+**Status:** Accepted
+
+**Recorded:** 11 December 2026
+
+Problem
+
+The approved SDV Agentic AI roadmap originally specified NVIDIA
+NeMo Agent Toolkit (NAT) for Phase 3 agent orchestration.
+
+Before Phase 3 implementation began, NVIDIA deprecated NeMo Agent
+Toolkit and announced end of life by the end of 2026.
+
+NVIDIA's migration guidance assigns the relevant successor
+capabilities to:
+
+- NeMo Fabric for agent harness and custom-agent execution;
+- NeMo Relay for observability, middleware, governance, and
+  runtime control;
+- NeMo Helix for evaluation, optimization, and hardening.
+
+The project has NAT 1.9.0 installed, but no NAT-specific Phase 3
+workflow, vehicle-function integration, or orchestration code has
+yet been implemented.
+
+Decision
+
+Do not begin new Phase 3 orchestration development using the
+deprecated NeMo Agent Toolkit.
+
+Revise Phase 3 to use NVIDIA's successor agent stack:
+
+- NeMo Fabric as the primary agent-execution and integration layer;
+- NeMo Relay for agent/tool tracing, middleware, and runtime
+  observability/control;
+- NeMo Helix for later evaluation, optimization, and hardening.
+
+Architecture Preserved
+
+Completed Phase 0, Phase 1, and Phase 2 work remains valid.
+
+The following components are retained:
+
+- simulated vehicle digital twin;
+- Pydantic vehicle-tool contracts;
+- FastAPI vehicle service;
+- independent policy engine;
+- audit and verification architecture;
+- Nemotron proposal-validation boundary;
+- selected Nemotron 3.5 Lightning 30B-A3B model;
+- V4.4 diagnostic contract;
+- 50-case evaluation dataset and evidence;
+- Decision D4;
+- repository regression and CI baseline.
+
+Safety Boundary
+
+The migration does not grant the model direct vehicle-control
+authority.
+
+The required execution architecture remains:
+
+model / agent
+    ->
+tool proposal
+    ->
+deterministic validation
+    ->
+FastAPI vehicle-service boundary
+    ->
+independent policy enforcement
+    ->
+simulated digital twin
+
+NeMo Fabric, NeMo Relay, and NeMo Helix must not bypass the
+existing policy-enforced vehicle-service boundary.
+
+The independent policy engine remains authoritative for vehicle
+actions.
+
+Safety-critical controls excluded during Phase 1 remain excluded.
+
+Revised Phase 3
+
+Step 3.1:
+Verify and install NeMo Fabric and run a minimal supported Fabric
+example using an NVIDIA-hosted model.
+
+Exit evidence:
+Successful Fabric example output and exact package/version recorded.
+
+Step 3.2:
+Integrate the five approved SDV vehicle tools through a
+Fabric-compatible custom-agent or supported harness boundary.
+
+Vehicle tools must continue to call the policy-enforced FastAPI
+vehicle service.
+
+Exit evidence:
+Five approved tools visible and callable through the agent boundary;
+prohibited vehicle controls absent.
+
+Step 3.3:
+Configure the selected Nemotron 3.5 Lightning 30B-A3B model,
+SDV instructions, and vehicle tools through NeMo Fabric.
+
+Exit evidence:
+Fabric configuration committed and representative validated
+tool proposal demonstrated.
+
+Step 3.4:
+Add multi-turn/session behavior, invocation deadlines, timeouts,
+and fallback responses.
+
+Exit evidence:
+Multi-turn and timeout/fallback tests pass while the existing safety
+boundary remains enforced.
+
+Step 3.5:
+Instrument agent, LLM, and tool execution with NeMo Relay and run
+UC1 through UC5 in text mode.
+
+Exit evidence:
+Transcript and Relay trace captured for each use case with no
+unauthorized vehicle execution.
+
+Step 3.6:
+Register or connect the stable agent to NeMo Helix for repeatable
+evaluation and later optimization/hardening workflows.
+
+Exit evidence:
+Agent is visible and evaluable through Helix and baseline evaluation
+evidence is captured.
+
+Rationale
+
+Migrating before Phase 3 implementation avoids creating a new
+integration against technology that is already deprecated and would
+otherwise require near-term replacement.
+
+The migration preserves the completed SDV architecture while aligning
+new Phase 3 work with NVIDIA's current recommended agent platform.
+
+Roadmap Impact
+
+Roadmap v2.0 remains the historical approved roadmap.
+
+Roadmap v2.1 supersedes the Phase 3 NAT implementation plan while
+preserving completed Phase 0-2 work and the overall project goals.
+
+NAT 1.9.0 may remain installed temporarily for historical
+reproducibility but is not the selected Phase 3 implementation
+platform.
+
+Next Development Stage
+
+Begin revised Phase 3 Step 3.1 with NeMo Fabric.

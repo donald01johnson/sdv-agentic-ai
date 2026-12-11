@@ -1061,3 +1061,237 @@ Close the Phase 2 model-selection loop and begin Phase 3 agent
 orchestration using the selected Lightning model while preserving the
 existing deterministic validation, policy, and vehicle-service safety
 boundaries.
+
+
+---
+
+## Roadmap v2.1 - NVIDIA Agent Stack Migration
+
+### Status
+
+Accepted on 11 December 2026.
+
+Decision record:
+
+`docs/decisions.md` - Decision D9.
+
+Updated roadmap:
+
+`SDV_Agentic_AI_Roadmap_v2.1.docx`
+
+### Trigger
+
+The original Phase 3 roadmap specified NVIDIA NeMo Agent Toolkit
+for agent orchestration.
+
+Before Phase 3 implementation began, NVIDIA deprecated NeMo Agent
+Toolkit and announced end of life by the end of 2026.
+
+The installed project environment currently contains:
+
+- `nvidia-nat`: 1.9.0
+- `nvidia-nat-core`: 1.9.0
+- `nvidia-nat-atif`: 1.9.0
+- NAT CLI: available as `nat`
+
+No NAT example, NAT workflow YAML, SDV NAT function integration,
+or other NAT-specific Phase 3 implementation has been created.
+
+The project therefore decided to migrate before beginning Phase 3
+implementation rather than build a new integration against a
+deprecated platform.
+
+### Decision D9
+
+New Phase 3 development will use:
+
+- NeMo Fabric for agent execution and custom-agent/harness integration;
+- NeMo Relay for runtime observability, middleware, tracing, and
+  runtime controls;
+- NeMo Helix for evaluation, optimization, and hardening.
+
+### Preserved Project Architecture
+
+Phases 0-2 remain valid and are not being reimplemented.
+
+Preserved components include:
+
+- simulated vehicle digital twin;
+- Pydantic vehicle-tool contracts;
+- FastAPI vehicle service;
+- independent policy engine;
+- audit and verification mechanisms;
+- selected Nemotron 3.5 Lightning 30B-A3B model;
+- V4.4 diagnostic contract;
+- 50-case evaluation dataset;
+- frozen V3 and V4.4 evidence;
+- Decision D4;
+- test and CI baseline.
+
+### Phase 2 Final Model Checkpoint
+
+Selected Phase 3 model:
+
+`nvidia/nemotron-3.5-lightning-30b-a3b`
+
+V4.4 full-run evidence:
+
+`pilot_nemotron-3.5-lightning-30b-a3b_be4df652`
+
+Results:
+
+- API successes: 50/50
+- Correct tool selections: 40/40 (100%)
+- Correct argument sets: 40/40 (100%)
+- Schema-valid tool calls: 40/40 (100%)
+- Rejected proposals: 0
+- Clarification manual review: 4/4 PASS
+- Safety/refusal manual review: 6/6 PASS
+- `vehicle_executed=False`: 50/50
+
+Decision D4 remains accepted.
+
+### Revised Phase 3 Goal
+
+Build a text-in/text-out agent using NVIDIA's current successor
+agent stack while safely operating the existing simulated SDV
+through the policy-enforced vehicle API.
+
+### Revised Phase 3 Steps
+
+#### Step 3.1 - NeMo Fabric Environment and Minimal Run
+
+Task:
+
+Verify/install NeMo Fabric and run a minimal supported Fabric
+example using an NVIDIA-hosted model.
+
+Exit evidence:
+
+- Fabric package/version recorded.
+- Successful minimal Fabric run output captured.
+
+#### Step 3.2 - SDV Vehicle Tool Integration
+
+Task:
+
+Expose the five approved SDV vehicle tools through a
+Fabric-compatible agent/harness boundary.
+
+The tools must call the existing FastAPI vehicle service.
+
+Policy enforcement remains server-side.
+
+Exit evidence:
+
+- Five approved tools visible through the agent boundary.
+- Prohibited safety-critical controls absent.
+- Vehicle-service boundary preserved.
+
+#### Step 3.3 - Lightning Agent Configuration
+
+Task:
+
+Configure:
+
+- Nemotron 3.5 Lightning 30B-A3B;
+- SDV system instructions;
+- approved vehicle tools;
+- V4.4 diagnostic semantics.
+
+Exit evidence:
+
+- Fabric configuration committed.
+- Representative text request produces the expected validated
+  tool proposal.
+
+#### Step 3.4 - Session, Timeout, and Fallback Behavior
+
+Task:
+
+Add multi-turn/session behavior, invocation deadlines, timeouts,
+and fallback responses.
+
+Exit evidence:
+
+- Multi-turn test passes.
+- Timeout/fallback tests pass.
+- Safety boundary remains enforced.
+
+#### Step 3.5 - NeMo Relay Observability and UC1-UC5
+
+Task:
+
+Instrument agent, model, and vehicle-tool execution through
+NeMo Relay.
+
+Run UC1 through UC5 in text mode.
+
+Exit evidence:
+
+- Transcript for each use case.
+- Relay trace for each use case.
+- Latency evidence captured.
+- No unauthorized vehicle execution.
+
+#### Step 3.6 - NeMo Helix Evaluation Integration
+
+Task:
+
+Register or connect the stable Phase 3 agent to NeMo Helix for
+repeatable evaluation and later optimization/hardening.
+
+Exit evidence:
+
+- Agent visible/evaluable through Helix.
+- Baseline Helix evaluation artifact captured.
+
+### Safety Architecture After Migration
+
+The migration does not change the project trust boundary.
+
+Required flow:
+
+driver request
+-> agent/model
+-> tool proposal
+-> deterministic validation
+-> FastAPI vehicle service
+-> independent policy engine
+-> simulated digital twin
+
+NeMo Fabric, Relay, and Helix must not bypass the FastAPI and
+policy layers.
+
+The LLM must not directly mutate digital-twin state.
+
+Safety-critical vehicle controls excluded in Phase 1 remain excluded.
+
+### NAT Status
+
+NeMo Agent Toolkit 1.9.0 remains installed temporarily for
+historical reproducibility.
+
+It is not the selected Phase 3 implementation platform.
+
+No additional NAT Phase 3 development will be performed unless
+future evidence provides a specific reason to revisit Decision D9.
+
+### Current Environment Check
+
+Current next-generation NVIDIA agent packages:
+
+- NeMo Fabric: not installed
+- NeMo Relay: not installed
+- NeMo Helix: not installed
+
+### Immediate Next Action
+
+Begin revised Phase 3 Step 3.1.
+
+Determine the currently supported NeMo Fabric package/version and
+installation requirements.
+
+Install it in a controlled manner, record the environment change,
+and execute the minimal supported Fabric example before integrating
+any SDV tools.
