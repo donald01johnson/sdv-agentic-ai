@@ -1277,21 +1277,65 @@ It is not the selected Phase 3 implementation platform.
 No additional NAT Phase 3 development will be performed unless
 future evidence provides a specific reason to revisit Decision D9.
 
-### Current Environment Check
+### Phase 3 Step 3.1 - NeMo Fabric Baseline: COMPLETE
 
-Current next-generation NVIDIA agent packages:
+#### Environment:
+- Dedicated Phase 3 virtual environment: sdv-fabric
+- Python: 3.12.3
+- NeMo Fabric: 0.7.1
+- NeMo Fabric Runtime: 0.7.1
+- NeMo Fabric Evidence: 0.7.1
+- NeMo Fabric Deep Agents adapter: 0.7.1
+- Deep Agents: 0.7.49
+- Original sdv-agent environment remains preserved with NAT 1.9.0
+  for historical reproducibility.
 
-- NeMo Fabric: not installed
+#### Validation Evidence:
+- pip dependency integrity check passed with no broken requirements.
+- Fabric Deep Agents package stack imported successfully.
+- Fabric.doctor() successfully resolved the installed adapter:
+  nvidia.fabric.langchain.deepagents.
+- Doctor status was warn only because no explicit resolution strategy
+  or Fabric-managed environment was selected during the initial
+  diagnostic.
+- Minimal live Fabric invocation completed successfully using:
+  provider: nvidia
+  model: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+  endpoint: https://integrate.api.nvidia.com/v1
+  credential source: NVIDIA_API_KEY environment variable
+- RunResult status: succeeded.
+- Model response: "NeMo Fabric validation successful".
+- Fabric runtime started, completed the invocation, and stopped
+  cleanly with host_crashed=false and zero OOM kills.
+- No SDV tools were exposed during the baseline run.
+- No vehicle commands were proposed or executed.
+- Existing deterministic validation, FastAPI vehicle service,
+  independent policy engine, and simulated digital twin were not
+  modified by this validation.
+
+#### Step 3.1 Exit Evidence:
+PASS - NeMo Fabric was installed in an isolated environment,
+validated with the supported Deep Agents adapter, and exercised
+successfully with a live NVIDIA-hosted Nemotron inference before
+integration of any SDV tools.
+
+#### Current Next-Generation NVIDIA Agent Stack:
+- NeMo Fabric: installed and baseline validated
 - NeMo Relay: not installed
 - NeMo Helix: not installed
 
-### Immediate Next Action
+#### Immediate Next Action:
+Begin revised Phase 3 Step 3.2.
+Integrate the existing SDV agent/tool-proposal path with NeMo Fabric
+while preserving the established trust boundary:
 
-Begin revised Phase 3 Step 3.1.
+driver request
+-> agent/model
+-> tool proposal
+-> deterministic validation
+-> FastAPI vehicle service
+-> independent policy engine
+-> simulated digital twin
 
-Determine the currently supported NeMo Fabric package/version and
-installation requirements.
-
-Install it in a controlled manner, record the environment change,
-and execute the minimal supported Fabric example before integrating
-any SDV tools.
+NeMo Fabric must not directly execute vehicle-state mutations or
+bypass deterministic validation and policy enforcement.

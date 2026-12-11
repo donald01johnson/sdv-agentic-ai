@@ -41,3 +41,6 @@ sdv-agent/
 
 # Phase 3 NeMo Fabric virtual environment
 sdv-fabric/
+
+# NeMo Fabric generated runtime artifacts
+artifacts/
