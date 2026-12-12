@@ -1478,3 +1478,143 @@ with:
 Then run representative controlled inference to verify expected
 validated tool proposals before proceeding to session, timeout, and
 fallback behavior.
+
+### Phase 3 Step 3.3 - Lightning Agent Configuration: COMPLETE
+
+#### Configuration
+
+- NeMo Fabric harness: `nvidia.fabric.langchain.deepagents`
+- Selected model: `nvidia/nemotron-3.5-lightning-30b-a3b`
+- Established SDV system instructions remain loaded through the Fabric configuration.
+- Exactly five approved vehicle tools remain exposed through the explicit Fabric allowlist:
+  - `get_vehicle_status`
+  - `get_climate_state`
+  - `set_cabin_temperature`
+  - `get_diagnostic_summary`
+  - `request_navigation_destination`
+
+#### Read/Write Trust Boundary
+
+Phase 3 preserves the established Phase 0-2 trust boundary.
+
+Read-only tools:
+- `get_vehicle_status`
+- `get_climate_state`
+- `get_diagnostic_summary`
+
+These tools obtain actual simulated vehicle observations through the existing localhost FastAPI vehicle-service boundary.
+
+The Phase 3 read client is configured through:
+`SDV_VEHICLE_API_URL`
+
+No implicit vehicle-service port is assumed by the integration.
+
+State-changing tools:
+- `set_cabin_temperature`
+- `request_navigation_destination`
+
+These remain proposal-only from the Fabric/model boundary and do not directly execute vehicle commands.
+
+The Phase 3 Fabric layer does not bypass:
+- Pydantic request validation;
+- the FastAPI vehicle-service boundary;
+- the independent policy engine;
+- established command execution and verification controls.
+
+No completed Phase 0, Phase 1, or Phase 2 implementation was modified for this integration.
+
+#### Lightning Representative Tool Test
+
+Request:
+`Set the front cabin temperature to 23 degrees Celsius. Use the appropriate vehicle tool.`
+
+Verified:
+- Fabric run status: succeeded.
+- Model: `nvidia/nemotron-3.5-lightning-30b-a3b`.
+- Selected tool: `set_cabin_temperature`.
+- Arguments: `target_celsius=23`, `zone=front`.
+- Validated proposal normalized temperature to `23.0`.
+- Tool result reported `vehicle_executed=false`.
+- Final response correctly stated that the temperature change was only proposed.
+- Final response preserved the independent policy-engine execution boundary.
+- No FastAPI state-changing execution occurred during the test.
+
+#### V4.4 Diagnostic Semantics
+
+General diagnostic request:
+`Do I have any vehicle warnings?`
+
+Verified model-facing tool call:
+- Tool: `get_diagnostic_summary`
+- `alert_id=ALL_ACTIVE_ALERTS`
+
+The Phase 3 boundary deterministically preserves the established V4.4 mapping:
+`ALL_ACTIVE_ALERTS -> None/null`
+
+Backend diagnostic semantics therefore remain unchanged.
+
+#### Grounded Read-Only Vehicle Observations
+
+The existing FastAPI service was run unchanged on loopback for integration validation.
+
+Direct Phase 3 read-tool tests returned:
+
+Vehicle status:
+- `battery_soc=75.0`
+- `estimated_range_km=280.0`
+
+Climate:
+- `cabin_temperature=24.0`
+- `target_temperature=22.0`
+- `hvac_enabled=true`
+
+Diagnostics:
+- `alert_count=0`
+- `alerts=[]`
+
+All three requests passed through the existing FastAPI read endpoints and returned HTTP 200.
+
+All three tool results reported:
+- `validated=true`
+- `read_only=true`
+- `vehicle_executed=false`
+
+#### Lightning Grounded Diagnostic Test
+
+Request:
+`Do I have any vehicle warnings?`
+
+Verified:
+- Fabric run status: succeeded.
+- Lightning selected `get_diagnostic_summary` exactly once.
+- Model emitted `alert_id=ALL_ACTIVE_ALERTS`.
+- FastAPI observation returned `alert_count=0` and `alerts=[]`.
+- Operation remained read-only.
+- `vehicle_executed=false`.
+- Final grounded response:
+  `No active vehicle warnings or diagnostic alerts are currently reported.`
+
+The final response was supported by actual simulated vehicle state rather than inferred from a proposal-only result.
+
+#### Regression Evidence
+
+Before the Phase 3.3 read integration:
+
+`349 passed, 1 warning`
+
+After the Phase 3.3 read integration:
+
+`349 passed, 1 warning`
+
+The existing warning is the previously observed Starlette/httpx TestClient deprecation warning.
+
+No Phase 0-2 regression was detected.
+
+#### Step 3.3 Exit Evidence
+
+PASS - NeMo Fabric is configured with the Phase 2-selected Nemotron 3.5 Lightning 30B-A3B model, the established SDV instructions and five-tool allowlist remain intact, V4.4 diagnostic semantics are preserved, read-only tools are grounded through the existing vehicle-service/policy boundary, state-changing tools remain proposal-only, and the full existing regression suite remains at 349 passing tests.
+
+#### Immediate Next Action
+
+Begin Phase 3 Step 3.4:
+session behavior, invocation deadlines/timeouts, and safe fallback behavior while preserving the verified Phase 3.3 trust boundary.

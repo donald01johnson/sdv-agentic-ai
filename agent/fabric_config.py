@@ -27,7 +27,7 @@ from nemo_fabric import (
 FABRIC_ADAPTER_ID = "nvidia.fabric.langchain.deepagents"
 
 FABRIC_BASELINE_MODEL = (
-    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+    "nvidia/nemotron-3.5-lightning-30b-a3b"
 )
 
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"

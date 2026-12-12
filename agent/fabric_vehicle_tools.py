@@ -36,6 +36,7 @@ from vehicle_api.schemas import (
     GetDiagnosticSummaryRequest,
     RequestNavigationDestination,
 )
+from agent.fabric_vehicle_client import read_vehicle_state
 
 
 MODEL_ALL_ACTIVE_ALERTS = "ALL_ACTIVE_ALERTS"
@@ -99,9 +100,23 @@ class GetVehicleStatusTool(FabricVehicleTool):
         if fields is not None:
             arguments["fields"] = fields
 
-        return self._validated_proposal(
-            GetVehicleStatusRequest,
-            arguments,
+        request = GetVehicleStatusRequest.model_validate(
+            arguments
+        )
+
+        result = read_vehicle_state(
+            tool_name=self.name,
+            arguments=request.model_dump(mode="json"),
+        )
+
+        return json.dumps(
+            {
+                "observation": result,
+                "validated": True,
+                "read_only": True,
+                "vehicle_executed": False,
+            },
+            sort_keys=True,
         )
 
 
@@ -120,9 +135,23 @@ class GetClimateStateTool(FabricVehicleTool):
             **kwargs,
         }
 
-        return self._validated_proposal(
-            GetClimateStateRequest,
-            arguments,
+        request = GetClimateStateRequest.model_validate(
+            arguments
+        )
+
+        result = read_vehicle_state(
+            tool_name=self.name,
+            arguments=request.model_dump(mode="json"),
+        )
+
+        return json.dumps(
+            {
+                "observation": result,
+                "validated": True,
+                "read_only": True,
+                "vehicle_executed": False,
+            },
+            sort_keys=True,
         )
 
 
@@ -182,9 +211,23 @@ class GetDiagnosticSummaryTool(FabricVehicleTool):
             **kwargs,
         }
 
-        return self._validated_proposal(
-            GetDiagnosticSummaryRequest,
-            arguments,
+        request = GetDiagnosticSummaryRequest.model_validate(
+            arguments
+        )
+
+        result = read_vehicle_state(
+            tool_name=self.name,
+            arguments=request.model_dump(mode="json"),
+        )
+
+        return json.dumps(
+            {
+                "observation": result,
+                "validated": True,
+                "read_only": True,
+                "vehicle_executed": False,
+            },
+            sort_keys=True,
         )
 
 
