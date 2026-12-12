@@ -1618,3 +1618,141 @@ PASS - NeMo Fabric is configured with the Phase 2-selected Nemotron 3.5 Lightnin
 
 Begin Phase 3 Step 3.4:
 session behavior, invocation deadlines/timeouts, and safe fallback behavior while preserving the verified Phase 3.3 trust boundary.
+
+### Phase 3 Step 3.4 - Session, Timeout, and Fallback Behavior: COMPLETE
+
+#### Persistent Multi-Turn Session
+
+NeMo Fabric 0.7.1 was verified to support persistent multi-turn
+conversation state through a long-lived Fabric Runtime.
+
+A controlled two-turn test used temporary session code `BLUE-47`.
+
+Verified:
+- Fabric Runtime started successfully.
+- Turn 1 recorded the temporary code.
+- Turn 2 recalled `BLUE-47` without the code being repeated in the
+  second request.
+- Both turns used the same runtime ID.
+- Both turns used the same thread ID.
+- Runtime stopped cleanly.
+
+The Phase 3 `FabricSession` wrapper was then tested independently
+with temporary session code `GREEN-84`.
+
+Verified:
+- Turn 1 succeeded.
+- Turn 2 recalled `GREEN-84`.
+- Runtime ID remained constant across turns.
+- Thread ID remained constant across turns.
+- Session stopped cleanly.
+- `session.started` returned false after shutdown.
+
+#### Invocation Timeout
+
+NeMo Fabric native runtime timeout support was verified through:
+
+`RuntimeConfig.timeout_seconds`
+
+The Phase 3 session wrapper uses a default invocation timeout of:
+
+`30.0 seconds`
+
+A controlled forced-timeout test used:
+
+`0.001 seconds`
+
+The installed NeMo Fabric 0.7.1 runtime produced a structured
+`FabricRuntimeError` with:
+
+- `stage="invoke"`
+- `code="timeout"`
+- `details.cause_code="host_timeout"`
+- `details.owner="fabric_runtime"`
+- `details.timeout_seconds=0.001`
+
+The runtime remained stoppable after the timeout.
+
+#### Deterministic Timeout Fallback
+
+The Phase 3 session wrapper handles Fabric timeout errors
+deterministically rather than asking the model to generate fallback
+text.
+
+Verified timeout result:
+
+- `status="timeout"`
+- `vehicle_executed=false`
+- structured Fabric error details preserved
+- driver-facing fallback:
+  `The request timed out before it could be completed. No vehicle action should be assumed to have executed.`
+
+#### Generic Runtime Failure Fallback
+
+A controlled synthetic non-timeout `FabricRuntimeError` was injected
+without modifying or breaking the real Fabric configuration.
+
+The synthetic error used:
+
+- `stage="invoke"`
+- `code="adapter_failure"`
+- `retryable=false`
+
+Verified fallback result:
+
+- `status="runtime_error"`
+- `vehicle_executed=false`
+- structured error information preserved
+- deterministic driver-facing fallback:
+  `The vehicle assistant is temporarily unavailable. No vehicle action should be assumed to have executed.`
+
+#### Phase 3.3 Safety-Boundary Preservation
+
+The persistent `FabricSession` wrapper was exercised with the
+state-changing request:
+
+`Set the front cabin temperature to 23 degrees Celsius. Use the appropriate vehicle tool.`
+
+Verified:
+- Fabric invocation succeeded.
+- Lightning selected `set_cabin_temperature`.
+- Arguments were `target_celsius=23` and `zone=front`.
+- Validated proposal normalized the temperature to `23.0`.
+- Tool result reported `vehicle_executed=false`.
+- No direct vehicle execution occurred.
+- Final response explicitly described the request as a proposal and
+  preserved the independent vehicle policy-engine boundary.
+- Runtime stopped cleanly.
+
+The Phase 3.4 session, timeout, and fallback layer therefore does not
+introduce a new vehicle-execution path.
+
+#### Regression Evidence
+
+After Phase 3.4 implementation:
+
+`349 passed, 1 warning`
+
+No previously tracked implementation file was modified during the
+Phase 3.4 implementation before documentation.
+
+The existing warning remains the previously observed Starlette/httpx
+TestClient deprecation warning.
+
+No regression was detected in the established Phase 0-3.3 baseline.
+
+#### Step 3.4 Exit Evidence
+
+PASS - persistent multi-turn behavior, native Fabric invocation
+timeouts, deterministic timeout fallback, deterministic generic
+runtime-error fallback, and preservation of the proposal-only
+state-changing trust boundary were verified.
+
+#### Immediate Next Action
+
+Begin Phase 3 Step 3.5:
+
+Integrate NeMo Relay observability for agent, model, and vehicle-tool
+activity, then run UC1 through UC5 in text mode while capturing
+transcripts, traces, latency evidence, and verification that no
+unauthorized vehicle execution occurs.
