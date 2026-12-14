@@ -44,3 +44,6 @@ sdv-fabric/
 
 # NeMo Fabric generated runtime artifacts
 artifacts/
+
+# Phase 4 NVIDIA Speech virtual environment
+sdv-speech/

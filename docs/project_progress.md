@@ -2236,3 +2236,279 @@ stack is complete with:
 - preserved independent vehicle safety enforcement.
 
 The established Phase 0-2 implementation remains intact.
+
+
+## Phase 4 - Speech Pipeline
+
+### Phase 4.0 - Voice Preflight and Contracts
+
+Status: IN PROGRESS
+
+Phase 4 introduces the NVIDIA speech boundary around the completed
+Phase 3 agent without modifying the established Phase 0-3
+architecture.
+
+Target voice path:
+
+`audio -> Nemotron ASR -> transcript -> FabricSession -> response text -> Magpie TTS -> audio`
+
+The existing FastAPI vehicle service, independent safety-policy
+boundary, proposal-only state-changing tools, Fabric runtime,
+Relay observability, and Helix evaluation path remain unchanged.
+
+#### Phase 4.0K - Hosted Nemotron ASR Contract and Inference Validation
+
+Status: COMPLETE
+
+##### Isolated Speech Environment
+
+A dedicated Phase 4 Python environment was created:
+
+`sdv-speech`
+
+Verified environment:
+
+- Python: `3.12.3`
+- `nvidia-riva-client`: `2.29.0`
+
+The speech environment is intentionally isolated from the existing
+`sdv-agent` and `sdv-fabric` environments.
+
+`sdv-speech/` was added to `.gitignore`.
+
+No existing Phase 0-3 implementation environment was modified for
+the speech client integration.
+
+##### Hosted NVIDIA Access
+
+Verified available host capabilities:
+
+- `NVIDIA_API_KEY` is configured;
+- NVIDIA hosted API authentication returned HTTP 200;
+- GPU: NVIDIA GeForce RTX 5070 Ti Laptop GPU;
+- GPU memory: 12227 MiB;
+- Docker: 29.10.1.
+
+The generic NVIDIA `/v1/models` endpoint authenticated successfully,
+but did not enumerate the target Speech NIMs. Speech integration
+therefore uses the NVIDIA Speech-specific hosted service contracts
+rather than treating the generic model catalog as the speech
+inference interface.
+
+##### Nemotron ASR Streaming Hosted Contract
+
+Verified hosted ASR configuration:
+
+- endpoint: `grpc.nvcf.nvidia.com:443`
+- transport: TLS gRPC
+- authentication: Bearer `NVIDIA_API_KEY`
+- NVCF function ID:
+  `bb0837de-8c7b-481f-9ec8-ef5663e9c1fa`
+- client: NVIDIA Riva Python client `2.29.0`
+- service: `riva.client.ASRService`
+- inference method:
+  `streaming_response_generator(audio_chunks, streaming_config)`
+
+The installed Riva protobuf contract was verified directly.
+
+`RecognitionConfig` supports:
+
+- `encoding`
+- `sample_rate_hertz`
+- `language_code`
+- `audio_channel_count`
+- `model`
+- `enable_automatic_punctuation`
+- additional recognition and endpointing controls
+
+`StreamingRecognitionConfig` contains:
+
+- `config`
+- `interim_results`
+
+Verified `AudioEncoding` value:
+
+`LINEAR_PCM = 1`
+
+##### Deterministic Audio Fixture
+
+A temporary speech fixture was captured outside the repository at:
+
+`/tmp/sdv-phase40/asr-test.wav`
+
+Spoken sentence:
+
+`The vehicle diagnostic system is operating normally.`
+
+Verified audio properties:
+
+- encoding: signed 16-bit PCM
+- sample rate: 16000 Hz
+- channels: mono
+- duration: 6.0 seconds
+- frames: 96000
+- PCM payload: 192000 bytes
+
+The WAV container was removed before inference and the raw PCM
+payload was streamed in approximately 100 ms chunks.
+
+No audio fixture was added to the repository.
+
+##### Hosted ASR Inference Evidence
+
+A real hosted Nemotron ASR streaming inference was executed through
+the isolated `sdv-speech` environment.
+
+Observed behavior:
+
+- streaming connection succeeded;
+- authentication succeeded;
+- NVCF function routing succeeded;
+- interim recognition hypotheses were returned;
+- 38 streaming responses were received;
+- a final recognition hypothesis was returned.
+
+Final transcript:
+
+`The vehicle diagnostic system is operating normally`
+
+This matches the known spoken test sentence.
+
+Exit evidence:
+
+PASS - the Phase 4 speech environment can perform real hosted
+Nemotron ASR streaming inference using the verified NVIDIA Riva
+gRPC contract.
+
+The validation did not invoke Fabric, the vehicle FastAPI service,
+the policy engine, or any vehicle state-changing tool.
+
+##### Phase 4.0K Status
+
+COMPLETE
+
+Remaining Phase 4.0 work includes validation of the hosted Magpie
+TTS contract and inference path before Phase 4.0 is marked complete.
+
+
+#### Phase 4.0L - Hosted Magpie TTS Contract and Inference Validation
+
+Status: COMPLETE
+
+##### Hosted Magpie TTS Access
+
+The hosted Magpie TTS Multilingual service was validated using the
+existing `NVIDIA_API_KEY`.
+
+Verified hosted service:
+
+`https://877104f7-e885-42b9-8de8-f6e4c6303969.invocation.api.nvcf.nvidia.com`
+
+Verified HTTP endpoints:
+
+- `GET /v1/audio/list_voices`
+- `POST /v1/audio/synthesize`
+
+The hosted voice-list request returned HTTP 200.
+
+The live service returned the multilingual voice inventory and
+confirmed availability of:
+
+`Magpie-Multilingual.EN-US.Aria`
+
+among the supported English voices.
+
+##### HTTP Synthesis Contract
+
+The synthesis endpoint was validated against the hosted service.
+
+The required request format is:
+
+`multipart/form-data`
+
+The validated synthesis fields were:
+
+- text:
+  `The vehicle diagnostic system is operating normally.`
+- language: `en-US`
+- voice: `Magpie-Multilingual.EN-US.Aria`
+- encoding: `LINEAR_PCM`
+- sample rate: `22050` Hz
+
+An initial JSON-body probe returned HTTP 400 with:
+
+`Bad Request, empty text input`
+
+This established that the hosted endpoint does not consume the
+synthesis parameters from a JSON body.
+
+The request was corrected to multipart form data and succeeded.
+
+##### Hosted TTS Inference Evidence
+
+Corrected synthesis result:
+
+- HTTP status: `200`
+- response size: `118828 bytes`
+- container: WAV
+- channels: mono
+- sample width: 16 bit
+- sample rate: 22050 Hz
+- frames: 59392
+- duration: 2.694 seconds
+
+Exit evidence:
+
+PASS - the hosted Magpie TTS Multilingual service converted the
+known input text into a valid, non-empty LINEAR_PCM WAV file.
+
+The generated validation audio was stored temporarily at:
+
+`/tmp/sdv-phase40/magpie-test.wav`
+
+No generated audio artifact was added to the repository.
+
+#### Phase 4.0 Speech Boundary Evidence
+
+Nemotron ASR Streaming:
+
+`voice -> 16 kHz mono PCM -> hosted Nemotron ASR -> transcript`
+
+PASS - the known spoken sentence was recovered correctly through
+the hosted streaming ASR service.
+
+Magpie TTS Multilingual:
+
+`text -> hosted Magpie TTS -> 22.05 kHz mono LINEAR_PCM WAV`
+
+PASS - the known text produced a valid non-empty WAV response.
+
+Together these tests establish both external speech boundaries
+required for the Phase 4 voice pipeline before application
+integration begins.
+
+No Phase 0-3 agent implementation, FastAPI vehicle service,
+independent policy enforcement, Fabric runtime, Relay integration,
+or Helix evaluation behavior was modified during this validation.
+
+#### Phase 4.0 Status
+
+COMPLETE
+
+Verified Phase 4 foundation:
+
+- dedicated isolated `sdv-speech` environment;
+- NVIDIA Riva Python client `2.29.0`;
+- hosted NVIDIA authentication;
+- Nemotron ASR Streaming gRPC connectivity and inference;
+- verified streaming ASR protobuf contract;
+- deterministic 16 kHz mono PCM ASR validation;
+- Magpie TTS Multilingual hosted connectivity;
+- live hosted voice discovery;
+- verified multipart HTTP synthesis contract;
+- deterministic LINEAR_PCM WAV synthesis validation;
+- preservation of the completed Phase 0-3 architecture.
+
+Next planned step:
+
+Phase 4.1 - Nemotron ASR integration.
