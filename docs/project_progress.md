@@ -2687,7 +2687,7 @@ ASR integration test.
 
 #### Phase 4.1 Status
 
-IN PROGRESS
+COMPLETE
 
 Completed components:
 
@@ -2756,3 +2756,204 @@ PASS - the hosted Nemotron ASR integration remains usable through the
 isolated `sdv-speech` environment while the complete repository test
 suite can import and test the speech boundary without requiring NVIDIA
 Riva to be installed.
+
+
+### Phase 4.2 - Microphone Capture and Endpointing
+
+Status: IN PROGRESS
+
+#### Phase 4.2A - Explicit Microphone Capture
+
+Status: COMPLETE
+
+Implemented `speech/capture.py` as the local microphone capture
+boundary for Phase 4.
+
+The implementation uses the system ALSA `arecord` utility rather than
+introducing an additional Python audio dependency.
+
+Verified physical capture device:
+
+- ALSA card: 1;
+- ALSA device: 0;
+- device: `HDA Intel PCH / ALC287 Analog`;
+- raw hardware formats: `S16_LE`, `S32_LE`;
+- raw hardware channels: stereo;
+- raw hardware sample-rate range: 44100-192000 Hz.
+
+The raw `hw:1,0` device cannot directly provide the Phase 4 ASR
+contract because it does not expose mono 16 kHz capture.
+
+The implementation therefore uses:
+
+`plughw:1,0`
+
+The ALSA plug conversion layer successfully converts the physical
+microphone stream to:
+
+- encoding: signed 16-bit PCM;
+- sample rate: 16000 Hz;
+- channels: mono.
+
+This exactly matches the existing `speech.audio` and `speech.asr`
+contracts.
+
+No PyAudio, sounddevice, soundfile, NumPy, or custom resampling
+dependency was required.
+
+##### Phase 4.2A Deterministic Test Evidence
+
+Added:
+
+`tests/test_speech_capture.py`
+
+Verified behaviors include:
+
+- rejection of an empty capture device;
+- rejection of invalid capture duration;
+- deterministic construction of the `arecord` command;
+- validation of captured PCM against the ASR audio contract;
+- deterministic handling of `arecord` failures.
+
+Focused capture-suite result:
+
+`5 passed`
+
+##### Phase 4.2A Live Hardware Evidence
+
+A real four-second microphone capture executed through
+`speech/capture.py`.
+
+Observed result:
+
+- sample rate: 16000 Hz;
+- channels: mono;
+- sample width: 16 bit;
+- frames: 64000;
+- PCM payload: 128000 bytes;
+- duration: 4.0 seconds.
+
+The temporary WAV file was automatically removed after its PCM data
+was loaded.
+
+Exit evidence:
+
+PASS - the local physical microphone can produce validated Phase 4
+ASR input through the application capture boundary.
+
+#### Phase 4.2B - Push-to-Talk ASR Validation
+
+Status: COMPLETE
+
+The explicit microphone capture boundary was connected to the existing
+hosted Nemotron ASR integration without invoking NeMo Fabric or any
+vehicle execution path.
+
+Verified live path:
+
+`microphone -> speech.capture -> hosted Nemotron ASR -> final transcript`
+
+Known spoken sentence:
+
+`The vehicle diagnostic system is operating normally.`
+
+Observed final transcript:
+
+`The vehicle diagnostic system is operating normally.`
+
+Observed timing:
+
+- explicit capture duration: 4.0 seconds;
+- capture elapsed time: 4.068 seconds;
+- hosted ASR latency after capture: 1.348 seconds.
+
+Exit evidence:
+
+PASS - explicit push-to-talk microphone capture produces a stable
+final transcript through the real hosted Nemotron ASR service.
+
+#### Phase 4.2C - Voice Input Safety Gate
+
+Status: COMPLETE
+
+Added `speech/input_gate.py` as a deterministic boundary between ASR
+transcription and any future agent handoff.
+
+The gate:
+
+- normalizes transcript whitespace;
+- accepts usable non-empty transcripts;
+- rejects empty transcripts;
+- rejects whitespace-only transcripts;
+- provides no downstream transcript when input is rejected;
+- fails closed before any future Fabric handoff.
+
+Added:
+
+`tests/test_speech_input_gate.py`
+
+Deterministic capture and input-gate verification:
+
+`18 passed`
+
+##### Live Silence Safety Evidence
+
+A real four-second nominally silent microphone capture was sent through
+the hosted Nemotron ASR integration.
+
+Observed ASR result:
+
+`''`
+
+Observed hosted ASR latency:
+
+`0.959 seconds`
+
+The empty transcript was then evaluated by the voice-input gate.
+
+Observed gate result:
+
+- accepted: false;
+- reason: `empty_transcript`;
+- downstream calls: 0;
+- FabricSession invoked: false;
+- vehicle execution invoked: false.
+
+Exit evidence:
+
+PASS - real silent microphone input was rejected before the downstream
+agent boundary and could not initiate an agent or vehicle action.
+
+##### Phase 4.2 Speech-Layer Regression
+
+The complete Phase 4 speech-layer suite was verified after the
+capture and input-gate additions.
+
+Observed result:
+
+`28 passed in 0.05s`
+
+This includes:
+
+- shared audio contract tests;
+- hosted ASR boundary tests;
+- microphone capture tests;
+- voice-input gate tests.
+
+#### Phase 4.2 Status
+
+IN PROGRESS
+
+Completed components:
+
+- Phase 4.2A - explicit microphone capture;
+- Phase 4.2B - push-to-talk microphone-to-ASR validation;
+- Phase 4.2C - deterministic voice-input safety gate.
+
+Remaining Phase 4.2 work:
+
+- silence/end-of-utterance endpointing after the now-verified basic
+  push-to-talk capture path.
+
+No NeMo Fabric integration or vehicle execution path has been added
+during Phase 4.2 so far.
