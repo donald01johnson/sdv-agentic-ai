@@ -125,9 +125,13 @@ def test_transcribe_returns_only_final_hypotheses(monkeypatch):
         "speech.asr._build_streaming_config",
         lambda **kwargs: object(),
     )
+    fake_riva_client = SimpleNamespace(
+        ASRService=FakeASRService,
+    )
+
     monkeypatch.setattr(
-        "speech.asr.riva.client.ASRService",
-        FakeASRService,
+        "speech.asr._riva_client",
+        lambda: fake_riva_client,
     )
 
     transcript = transcribe_wav_audio(

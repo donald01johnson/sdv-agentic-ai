@@ -2700,3 +2700,59 @@ The speech-input boundary is now operational:
 
 The transcript has not yet been connected to the existing agent
 runtime or any vehicle execution path.
+
+
+##### Phase 4.1B CI Dependency Isolation Correction
+
+The initial Phase 4.1B checkpoint exposed a CI dependency-boundary
+issue.
+
+The general GitHub Actions environment installs the repository
+dependencies from `requirements-lock.txt` but deliberately does not
+install the isolated NVIDIA Riva speech dependency.
+
+The initial `speech/asr.py` implementation imported `riva.client`
+at module-import time. As a result, GitHub Actions could not collect
+`tests/test_speech_asr.py` and failed with:
+
+`ModuleNotFoundError: No module named 'riva'`
+
+This was an import/dependency isolation failure rather than an ASR
+logic or hosted-inference failure.
+
+The integration was corrected so that NVIDIA Riva is loaded lazily
+only when hosted ASR functionality is actually invoked.
+
+Verified dependency behavior in the normal `sdv-agent` environment:
+
+- FastAPI: available;
+- Pydantic: available;
+- HTTPX: available;
+- NVIDIA Riva: not available;
+- `speech.asr` module import: PASS.
+
+Attempting to load the hosted ASR dependency without Riva now produces
+an explicit runtime error directing execution to the Phase 4
+`sdv-speech` environment.
+
+The general project dependency lock was not modified and NVIDIA Riva
+remains isolated from the normal Phase 0-3 runtime and CI dependency
+set.
+
+Full repository regression verification in `sdv-agent`:
+
+`python -m pytest tests/ -v`
+
+Observed result:
+
+`359 passed, 1 warning in 0.74s`
+
+The single warning is the existing Starlette/FastAPI TestClient
+deprecation warning and is unrelated to the Phase 4 speech changes.
+
+Exit evidence:
+
+PASS - the hosted Nemotron ASR integration remains usable through the
+isolated `sdv-speech` environment while the complete repository test
+suite can import and test the speech boundary without requiring NVIDIA
+Riva to be installed.

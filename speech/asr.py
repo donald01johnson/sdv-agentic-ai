@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import os
 from typing import Iterable
 
-import riva.client
+import importlib
 
 from speech.audio import AudioFormat, WavAudio
 
@@ -30,6 +30,24 @@ ASR_AUDIO_FORMAT = AudioFormat(
     channels=1,
     sample_width_bytes=2,
 )
+
+
+def _riva_client():
+    """
+    Load NVIDIA Riva only when hosted ASR functionality is used.
+
+    Riva is an isolated Phase 4 speech dependency and is deliberately
+    not required merely to import the speech.asr module.
+    """
+    try:
+        return importlib.import_module("riva.client")
+    except ModuleNotFoundError as exc:
+        if exc.name in {"riva", "riva.client"}:
+            raise RuntimeError(
+                "NVIDIA Riva client is required for hosted ASR. "
+                "Use the Phase 4 sdv-speech environment."
+            ) from exc
+        raise
 
 
 @dataclass(frozen=True)
@@ -94,7 +112,9 @@ def _build_auth(
         ["function-id", config.function_id],
     ]
 
-    return riva.client.Auth(
+    riva_client = _riva_client()
+
+    return riva_client.Auth(
         uri=config.uri,
         use_ssl=True,
         metadata_args=metadata_args,
@@ -107,7 +127,9 @@ def _build_streaming_config(
 ):
     """Construct the verified Riva streaming recognition config."""
 
-    recognition_config = riva.client.RecognitionConfig(
+    riva_client = _riva_client()
+
+    recognition_config = riva_client.RecognitionConfig(
         encoding=1,
         sample_rate_hertz=ASR_AUDIO_FORMAT.sample_rate_hz,
         language_code=config.language_code,
@@ -115,7 +137,7 @@ def _build_streaming_config(
         enable_automatic_punctuation=True,
     )
 
-    return riva.client.StreamingRecognitionConfig(
+    return riva_client.StreamingRecognitionConfig(
         config=recognition_config,
         interim_results=config.interim_results,
     )
@@ -154,7 +176,8 @@ def transcribe_wav_audio(
         config=resolved_config,
     )
 
-    service = riva.client.ASRService(auth)
+    riva_client = _riva_client()
+    service = riva_client.ASRService(auth)
 
     streaming_config = _build_streaming_config(
         config=resolved_config,
