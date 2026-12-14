@@ -2957,3 +2957,205 @@ Remaining Phase 4.2 work:
 
 No NeMo Fabric integration or vehicle execution path has been added
 during Phase 4.2 so far.
+
+
+#### Phase 4.2D - Live Streaming Endpointing
+
+Status: COMPLETE
+
+Added `speech/live_input.py` as the live microphone streaming and
+end-of-utterance boundary.
+
+The implementation preserves the existing Phase 4 components:
+
+- `speech/capture.py` remains the explicit fixed-duration capture path;
+- `speech/asr.py` remains the recorded-audio hosted ASR boundary;
+- `speech/input_gate.py` remains the deterministic transcript safety
+  boundary.
+
+The live-input layer coordinates these established contracts without
+adding NeMo Fabric, vehicle API, policy, or execution logic.
+
+##### Incremental Microphone Capture
+
+The physical microphone was validated for incremental raw PCM capture
+through:
+
+`arecord -D plughw:1,0 -f S16_LE -r 16000 -c 1 -t raw`
+
+Verified streaming frame:
+
+- duration represented: approximately 100 ms;
+- PCM bytes per frame: 3200;
+- encoding: signed 16-bit PCM;
+- sample rate: 16000 Hz;
+- channels: mono.
+
+A ten-frame hardware preflight returned:
+
+- chunks: 10;
+- complete chunks: 10/10;
+- total PCM bytes: 32000.
+
+This established that Phase 4 live input does not require PyAudio,
+sounddevice, NumPy, or another Python capture dependency.
+
+##### Hosted ASR Endpoint Investigation
+
+The installed NVIDIA Riva `2.29.0` contract exposes
+`EndpointingConfig` fields and optional pipeline VAD state.
+
+No undocumented endpointing parameter values were introduced.
+
+Live inspection of the hosted Nemotron ASR service showed that
+`pipeline_states.vad_probabilities` was not populated for the
+validated hosted configuration.
+
+The integration therefore does not depend on unavailable VAD
+probabilities or an arbitrary raw microphone RMS threshold.
+
+Live streaming tests demonstrated that the hosted recognizer itself
+produces a usable final recognition result after the spoken utterance.
+
+The first non-empty result where:
+
+`is_final == True`
+
+is therefore used as the application end-of-utterance signal.
+
+A deterministic maximum capture duration remains as the fail-closed
+safety ceiling if no usable final result is returned.
+
+##### Phase 4.2D Deterministic Test Evidence
+
+Added:
+
+`tests/test_speech_live_input.py`
+
+Verified behaviors include:
+
+- rejection of invalid live-capture configuration;
+- deterministic 100 ms / 3200-byte PCM chunk sizing;
+- deterministic conversion of the configured maximum duration into a
+  bounded chunk count;
+- construction of the raw ALSA streaming command;
+- termination when a usable final ASR result is received;
+- rejection when no usable final transcript exists.
+
+Focused result:
+
+`8 passed`
+
+##### Phase 4.2D Live End-of-Utterance Evidence
+
+A real live microphone utterance was streamed through the new
+`speech/live_input.py` application API.
+
+Spoken utterance:
+
+`Vehicle status.`
+
+Configured maximum utterance duration:
+
+`8 seconds`
+
+Observed result:
+
+- final transcript: `Vehicle status.`;
+- completion time: 3.4 seconds;
+- capture ended before the 8-second safety ceiling;
+- FabricSession invoked: false;
+- vehicle execution invoked: false.
+
+Exit evidence:
+
+PASS - the hosted Nemotron final recognition result successfully acts
+as the end-of-utterance signal and terminates live microphone capture
+without waiting for the maximum safety ceiling.
+
+##### Phase 4.2D Silent Safety-Ceiling Evidence
+
+The live application path was also tested with no spoken input.
+
+Configured ceiling:
+
+`4 seconds`
+
+Observed result:
+
+- no usable transcript was produced;
+- elapsed time: 4.292 seconds;
+- input gate result: rejected;
+- error: `Voice input rejected: no usable transcript.`;
+- FabricSession invoked: false;
+- vehicle execution invoked: false.
+
+Exit evidence:
+
+PASS - silent live input cannot listen indefinitely and cannot cross
+the deterministic voice-input safety boundary.
+
+##### Phase 4.2 Final Speech-Layer Regression
+
+The complete Phase 4 speech-layer suite was run after live endpointing
+was added.
+
+Observed result:
+
+`36 passed in 0.03s`
+
+#### Phase 4.2 Status
+
+COMPLETE
+
+Verified Phase 4.2 capabilities:
+
+- explicit microphone capture;
+- ALSA conversion to the established 16 kHz mono 16-bit PCM contract;
+- real microphone-to-hosted-Nemotron transcription;
+- deterministic rejection of empty voice input;
+- incremental 100 ms live microphone streaming;
+- recognizer-final-result end-of-utterance handling;
+- bounded silent-input safety ceiling;
+- zero Fabric calls for rejected/silent input;
+- zero vehicle execution during voice-input validation.
+
+The Phase 4 voice-input boundary is now operational:
+
+`microphone -> live PCM -> hosted Nemotron ASR -> voice-input gate -> validated transcript`
+
+##### Phase 4.2 Main-Environment Regression
+
+The completed Phase 4.2 voice-input implementation was verified from
+the normal `sdv-agent` project environment before checkpointing.
+
+Dependency-boundary verification:
+
+- NVIDIA Riva: not installed;
+- `speech.live_input` import: PASS;
+- Riva required during module import: false.
+
+This confirms that the Phase 4 speech dependency remains isolated from
+the normal project runtime and CI dependency environment.
+
+Full repository verification:
+
+`python -m pytest tests/ -q`
+
+Observed result:
+
+`385 passed, 1 warning in 0.39s`
+
+The single warning is the existing Starlette/FastAPI TestClient
+deprecation warning and is unrelated to the Phase 4 voice-input
+implementation.
+
+Phase 4.2 exit evidence:
+
+PASS - the completed microphone, streaming-ASR, endpointing, and
+voice-input safety boundaries preserve the existing project regression
+suite and remain import-safe when NVIDIA Riva is not installed.
+
+Next planned roadmap step:
+
+Phase 4.3 - Magpie TTS integration.
