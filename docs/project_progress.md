@@ -2585,3 +2585,118 @@ Next planned step:
 Phase 4.1B - integrate hosted Nemotron ASR with the shared audio
 contract while keeping transcription isolated from Fabric, policy,
 and vehicle execution.
+
+
+#### Phase 4.1B - Hosted Nemotron ASR Integration
+
+Status: COMPLETE
+
+Added `speech/asr.py` as the hosted Nemotron ASR boundary for the
+Phase 4 speech pipeline.
+
+The integration consumes the validated PCM audio contract established
+in Phase 4.1A and converts speech audio into text without invoking
+NeMo Fabric, the vehicle FastAPI service, the independent policy
+engine, or any vehicle execution path.
+
+##### Hosted ASR Configuration
+
+The integration uses the hosted Nemotron ASR contract validated
+during Phase 4.0K:
+
+- NVIDIA Riva Python client: `2.29.0`;
+- endpoint: `grpc.nvcf.nvidia.com:443`;
+- transport: TLS gRPC;
+- authentication: `NVIDIA_API_KEY`;
+- NVCF function ID:
+  `bb0837de-8c7b-481f-9ec8-ef5663e9c1fa`;
+- input encoding: `LINEAR_PCM`;
+- sample rate: 16000 Hz;
+- channels: mono;
+- sample width: 16 bit;
+- language: `en-US`;
+- streaming chunk duration: approximately 100 ms.
+
+Credentials are obtained at runtime and are not embedded in the
+repository.
+
+##### Phase 4.1B Deterministic Test Evidence
+
+Added:
+
+`tests/test_speech_asr.py`
+
+Focused verification:
+
+`python -m pytest tests/test_speech_asr.py -q`
+
+Observed result:
+
+`6 passed in 0.07s`
+
+Verified behaviors include:
+
+- deterministic 100 ms PCM chunking;
+- preservation of the final partial PCM chunk;
+- rejection of invalid chunk duration;
+- rejection of incompatible audio format;
+- rejection of missing hosted ASR credentials;
+- exclusion of interim hypotheses from the returned transcript;
+- extraction of final recognition hypotheses.
+
+Python compilation of both the ASR module and its focused test module
+also completed successfully.
+
+##### Phase 4.1B Live Hosted Inference Evidence
+
+A fresh temporary audio fixture was captured outside the repository:
+
+`/tmp/sdv-phase41/asr-test.wav`
+
+Verified input properties:
+
+- sample rate: 16000 Hz;
+- channels: mono;
+- sample width: 16 bit;
+- frames: 96000;
+- PCM payload: 192000 bytes;
+- duration: 6.0 seconds.
+
+The live test exercised the new application integration:
+
+`speech/asr.py -> NVIDIA Riva client -> hosted Nemotron ASR`
+
+The hosted connection succeeded and returned a non-empty final
+transcript.
+
+Final transcript:
+
+`The vehicle diagnostic system is operating normally.`
+
+Exit evidence:
+
+PASS - the Phase 4.1B application integration successfully converted
+validated local speech audio into a final transcript through the real
+hosted Nemotron ASR service.
+
+No temporary audio fixture was added to the repository.
+
+No NeMo Fabric invocation, vehicle FastAPI request, independent policy
+evaluation, or vehicle state-changing execution occurred during this
+ASR integration test.
+
+#### Phase 4.1 Status
+
+IN PROGRESS
+
+Completed components:
+
+- Phase 4.1A - shared audio contract and WAV validation;
+- Phase 4.1B - hosted Nemotron ASR integration.
+
+The speech-input boundary is now operational:
+
+`voice -> validated 16 kHz mono PCM -> hosted Nemotron ASR -> transcript`
+
+The transcript has not yet been connected to the existing agent
+runtime or any vehicle execution path.
