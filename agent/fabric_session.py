@@ -21,6 +21,7 @@ from nemo_fabric import Fabric, RunRequest
 from nemo_fabric.errors import FabricRuntimeError
 
 from agent.fabric_config import build_sdv_fabric_config
+from agent.fabric_relay import prepare_relay_observability
 
 
 DEFAULT_INVOCATION_TIMEOUT_SECONDS = 30.0
@@ -45,6 +46,7 @@ class FabricSession:
         self,
         *,
         timeout_seconds: float = DEFAULT_INVOCATION_TIMEOUT_SECONDS,
+        relay_enabled: bool = False,
     ) -> None:
         if timeout_seconds <= 0:
             raise ValueError(
@@ -52,6 +54,7 @@ class FabricSession:
             )
 
         self.timeout_seconds = float(timeout_seconds)
+        self.relay_enabled = relay_enabled
         self._runtime = None
 
     @property
@@ -72,6 +75,11 @@ class FabricSession:
 
         config = build_sdv_fabric_config()
         config.runtime.timeout_seconds = self.timeout_seconds
+
+        if self.relay_enabled:
+            telemetry, relay, _ = prepare_relay_observability()
+            config.telemetry = telemetry
+            config.relay = relay
 
         self._runtime = await Fabric().start_runtime(
             config,
