@@ -2512,3 +2512,76 @@ Verified Phase 4 foundation:
 Next planned step:
 
 Phase 4.1 - Nemotron ASR integration.
+
+
+### Phase 4.1 - Nemotron ASR Integration
+
+Status: IN PROGRESS
+
+#### Phase 4.1A - Shared Audio Contract and WAV Validation
+
+Status: COMPLETE
+
+Added `speech/audio.py` as the shared audio boundary for the Phase 4
+speech pipeline.
+
+The module defines:
+
+- `AudioFormat` - immutable PCM format contract;
+- `WavAudio` - validated WAV audio representation;
+- `load_wav()` - local uncompressed PCM WAV loading and validation;
+- default speech audio format of 16 kHz, mono, 16-bit PCM.
+
+`load_wav()` validates:
+
+- that the requested WAV file exists;
+- that the WAV contains uncompressed PCM audio;
+- sample rate;
+- channel count;
+- sample width;
+- optional exact matching against an expected `AudioFormat`.
+
+The module deliberately contains no NVIDIA Riva, NeMo Fabric,
+vehicle API, policy-engine, or vehicle execution logic.
+
+This preserves the existing Phase 0-3 architecture while establishing
+a reusable audio boundary for Phase 4 speech integration.
+
+#### Phase 4.1A Test Evidence
+
+Added:
+
+`tests/test_speech_audio.py`
+
+Focused verification:
+
+`python -m pytest tests/test_speech_audio.py -q`
+
+Observed result:
+
+`4 passed in 0.03s`
+
+Verified behaviors:
+
+- valid PCM WAV audio is loaded correctly;
+- PCM format metadata is preserved;
+- frame count, PCM byte count, and duration are derived correctly;
+- missing WAV files are rejected;
+- WAV files that do not match the requested format are rejected;
+- invalid `AudioFormat` values are rejected.
+
+No Phase 0-3 agent implementation, FastAPI vehicle service,
+independent policy enforcement, NeMo Fabric runtime, Relay integration,
+Helix evaluation behavior, or vehicle state-changing execution path
+was modified by this component.
+
+Phase 4.1A exit evidence:
+
+PASS - the Phase 4 speech pipeline now has a tested local audio
+contract suitable for the Nemotron ASR integration boundary.
+
+Next planned step:
+
+Phase 4.1B - integrate hosted Nemotron ASR with the shared audio
+contract while keeping transcription isolated from Fabric, policy,
+and vehicle execution.
