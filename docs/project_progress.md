@@ -3293,3 +3293,141 @@ NVIDIA request contract, keeps credentials out of output, keeps runtime
 audio outside the repository, and preserves the existing project
 regression suite.
 
+### Phase 4.4 - End-to-End Voice Pipeline
+
+Status: Complete
+
+Phase 4.4 connected the completed Phase 4 speech components to the
+existing Phase 3 Fabric session while preserving the established
+vehicle trust and safety boundaries.
+
+#### Implementation
+
+Added:
+
+- `speech/voice_pipeline.py`
+- `speech/voice_fabric_runner.py`
+- `speech/voice_cli.py`
+- `tests/test_voice_pipeline.py`
+
+The Phase 4.4 pipeline preserves the architecture:
+
+`microphone -> Nemotron ASR -> validated transcript -> FabricSession -> response text -> Magpie TTS -> WAV`
+
+Speech remains an outer adapter. It does not move ASR or TTS logic into
+vehicle tools and does not change the Phase 3 proposal, policy, FastAPI,
+or vehicle-execution boundaries.
+
+Because NVIDIA Riva and NeMo Fabric intentionally remain in isolated
+Python environments, the integration uses a process/text boundary
+rather than merging incompatible dependencies.
+
+#### Deterministic Voice-Pipeline Validation
+
+The Phase 4.4 isolated voice-pipeline tests passed:
+
+`8 passed`
+
+Verified behavior includes:
+
+- ASR transcript normalization before Fabric invocation;
+- empty or unusable transcripts fail closed before Fabric;
+- rejected transcripts cannot invoke TTS;
+- an unstarted Fabric session fails closed;
+- missing Fabric response text cannot invoke TTS;
+- successful Fabric response text is passed to TTS;
+- Phase 3 timeout/runtime fallback text remains unchanged;
+- `vehicle_executed=false` fallback semantics are preserved by the
+  speech adapter.
+
+The voice-pipeline module also passed an import-safety check without
+NeMo Fabric installed in the general `sdv-agent` environment.
+
+#### Environment Boundary
+
+Verified dependency isolation:
+
+- `sdv-agent`: `httpx` available, NeMo Fabric absent, Riva absent;
+- `sdv-fabric`: `httpx` and NeMo Fabric available, Riva absent;
+- `sdv-speech`: `httpx` and Riva available, NeMo Fabric absent.
+
+The Phase 4.4 implementation preserves this isolation rather than
+installing Riva and NeMo Fabric into the same environment.
+
+#### Live Microphone / ASR Validation
+
+A physical microphone test through the existing Phase 4.2 hosted
+streaming-ASR path succeeded.
+
+Spoken request:
+
+`What is my remaining vehicle range?`
+
+Verified ASR result:
+
+`What is my remaining vehicle range?`
+
+PASS - physical microphone input was converted by hosted Nemotron
+streaming ASR into a validated downstream transcript.
+
+#### Fabric / Vehicle / TTS Integration Validation
+
+The existing simulated FastAPI vehicle service was started unchanged on
+loopback and verified healthy.
+
+The validated range request was then processed through the Phase 4.4
+pipeline.
+
+Verified result:
+
+- Fabric status: `succeeded`;
+- grounded estimated range: `280 km`;
+- response explicitly identified the result as simulated vehicle data;
+- Magpie returned WAV bytes;
+- channels: `1`;
+- sample width: `2` bytes;
+- sample rate: `22050` Hz.
+
+One successful in-memory integration returned:
+
+- audio size: `247852` bytes;
+- frames: `123904`;
+- duration: approximately `5.619` seconds.
+
+A separate Fabric-side process-boundary validation also succeeded:
+
+- transcript: `What is my remaining vehicle range?`;
+- Fabric status: `succeeded`;
+- grounded range: `280 km`;
+- audio size: `413740` bytes;
+- channels: `1`;
+- sample width: `2` bytes;
+- sample rate: `22050` Hz;
+- frames: `206848`;
+- duration: approximately `9.381` seconds.
+
+The generated process-boundary WAV was written only to:
+
+`/tmp/sdv-phase44-fabric-runner.wav`
+
+No generated audio or credentials were added to the repository.
+
+#### Phase 4.4 Exit Evidence
+
+PASS - the completed Phase 4 speech input can produce a validated
+transcript, the transcript can cross the existing FabricSession
+boundary, grounded read-only vehicle information continues through the
+existing FastAPI service, and the resulting response can be converted
+to valid Magpie WAV audio.
+
+Phase 3 tool/proposal and vehicle safety semantics remain outside the
+speech adapter and unchanged.
+
+Cross-environment Fabric-launch and early-final-ASR behavior observed
+during later launcher experiments are retained as evidence for the next
+roadmap step, Phase 4.5 voice failure handling, rather than reopening
+the completed Phase 4.4 integration validation.
+
+Next planned roadmap step:
+
+Phase 4.5 - Voice failure handling.
