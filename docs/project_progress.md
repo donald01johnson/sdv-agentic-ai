@@ -3159,3 +3159,137 @@ suite and remain import-safe when NVIDIA Riva is not installed.
 Next planned roadmap step:
 
 Phase 4.3 - Magpie TTS integration.
+
+
+### Phase 4.3 - Magpie TTS Integration
+
+Status: Complete
+
+Phase 4.3 added the hosted NVIDIA Magpie TTS boundary for converting
+agent response text into speech while preserving the dependency and
+safety boundaries established by the earlier Phase 4 work.
+
+#### Implementation
+
+Added:
+
+- `speech/tts.py`
+- `tests/test_speech_tts.py`
+
+The TTS module provides:
+
+- an explicit hosted Magpie synthesis boundary;
+- immutable `TTSConfig` request configuration;
+- NVIDIA API-key loading without exposing credential values;
+- bounded HTTP request timeout handling;
+- explicit validation of text and request configuration;
+- hosted-service and network error handling;
+- validation that successful responses are non-empty WAV audio;
+- no repository-local runtime audio-file creation.
+
+The hosted request uses the NVIDIA Magpie synthesis endpoint:
+
+`POST /v1/audio/synthesize`
+
+Phase 4.3 uses the request contract already validated during Phase 4.0:
+
+- language: `en-US`;
+- voice: `Magpie-Multilingual.EN-US.Aria`;
+- sample rate: `22050` Hz;
+- encoding: `LINEAR_PCM`;
+- multipart form fields.
+
+The API encoding value is `LINEAR_PCM`. The hosted service returns the
+result as a WAV container containing signed 16-bit PCM audio.
+
+#### Isolated TTS Validation
+
+The Phase 4.3 isolated TTS tests passed:
+
+`9 passed`
+
+The tests cover the TTS boundary independently of live hosted inference,
+including configuration/input validation, request behavior, failure
+handling, and WAV-response validation.
+
+The module also passed a direct import check.
+
+#### Hosted Magpie Integration Validation
+
+A live hosted synthesis was performed through the Phase 4.3
+`synthesize_speech()` implementation.
+
+Input text:
+
+`The vehicle diagnostic system is operating normally.`
+
+Verified request configuration:
+
+- language: `en-US`;
+- voice: `Magpie-Multilingual.EN-US.Aria`;
+- sample rate: `22050` Hz;
+- encoding: `LINEAR_PCM`.
+
+Verified response:
+
+- return type: `bytes`;
+- response size: `116780` bytes;
+- WAV header: valid RIFF/WAVE;
+- channels: `1`;
+- sample width: `2` bytes;
+- sample rate: `22050` Hz;
+- frames: `58368`;
+- duration: approximately `2.647` seconds.
+
+PASS - Phase 4.3 converted response text through the hosted NVIDIA
+Magpie service and returned valid mono 22.05 kHz 16-bit PCM WAV audio.
+
+The temporary live-test WAV was written only to:
+
+`/tmp/sdv-phase43-tts.wav`
+
+No generated test audio was written into the repository.
+
+#### Phase 4.3 Request-Contract Correction
+
+Initial hosted validation returned HTTP 400 because the implementation
+used `wav` as the API `encoding` value.
+
+The hosted service returned:
+
+`{"detail":"Bad Request, invalid encoding"}`
+
+The Phase 4.0 verified Magpie contract in this progress record was used
+as the source of truth. The Phase 4.3 defaults were corrected to:
+
+- voice: `Magpie-Multilingual.EN-US.Aria`;
+- encoding: `LINEAR_PCM`.
+
+The HTTP request was also sent using multipart form fields, matching the
+previously verified hosted request contract.
+
+After the correction:
+
+- all `9` isolated TTS tests remained passing;
+- live hosted synthesis succeeded;
+- the returned WAV passed format and sample-rate validation.
+
+#### Full Regression
+
+The complete project regression suite passed after the Phase 4.3
+implementation:
+
+`394 passed, 1 warning in 0.42s`
+
+The single warning is the existing Starlette/FastAPI TestClient
+deprecation warning and is unrelated to the Phase 4.3 TTS
+implementation.
+
+Phase 4.3 exit evidence:
+
+PASS - hosted Magpie TTS is integrated behind an explicit Python
+boundary, produces validated WAV audio using the previously verified
+NVIDIA request contract, keeps credentials out of output, keeps runtime
+audio outside the repository, and preserves the existing project
+regression suite.
+
