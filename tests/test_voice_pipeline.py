@@ -8,6 +8,10 @@ import pytest
 
 import speech.voice_pipeline as voice_pipeline
 
+from speech.tts import (
+    TTSRequestError,
+    TTSResponseError,
+)
 
 class FakeFabricSession:
     """Minimal FabricSession-compatible test double."""
@@ -229,3 +233,143 @@ def test_safe_fabric_fallback_is_preserved_for_tts(
     assert result.response == response
     assert result.fabric_result is fabric_result
     assert result.fabric_result["vehicle_executed"] is False
+
+
+@pytest.mark.parametrize(
+    "error_type",
+    [
+        TTSRequestError,
+        TTSResponseError,
+    ],
+)
+def test_tts_failure_preserves_authoritative_fabric_response(
+    monkeypatch,
+    error_type,
+):
+    fabric_result = {
+        "status": "succeeded",
+        "response": "Your remaining estimated range is 280 km.",
+    }
+    session = FakeFabricSession(result=fabric_result)
+
+    tts_calls = []
+
+    def failing_synthesize(text, *, config=None):
+        tts_calls.append(text)
+        raise error_type("Hosted TTS unavailable.")
+
+    monkeypatch.setattr(
+        voice_pipeline,
+        "synthesize_speech",
+        failing_synthesize,
+    )
+
+    result = run(
+        voice_pipeline.process_voice_transcript(
+            "How much range do I have left?",
+            session=session,
+        )
+    )
+
+    assert session.inputs == [
+        "How much range do I have left?",
+    ]
+    assert tts_calls == [
+        "Your remaining estimated range is 280 km.",
+    ]
+
+    assert result.response == (
+        "Your remaining estimated range is 280 km."
+    )
+    assert result.fabric_result is fabric_result
+    assert result.audio is None
+    assert result.audio_available is False
+    assert result.tts_error == "Hosted TTS unavailable."
+
+
+def test_tts_failure_does_not_retry_fabric(
+    monkeypatch,
+):
+    fabric_result = {
+        "status": "succeeded",
+        "response": "Your remaining estimated range is 280 km.",
+    }
+    session = FakeFabricSession(result=fabric_result)
+
+    tts_calls = []
+
+    def failing_synthesize(text, *, config=None):
+        tts_calls.append(text)
+        raise TTSRequestError(
+            "Hosted TTS unavailable."
+        )
+
+    monkeypatch.setattr(
+        voice_pipeline,
+        "synthesize_speech",
+        failing_synthesize,
+    )
+
+    result = run(
+        voice_pipeline.process_voice_transcript(
+            "What is my remaining vehicle range?",
+            session=session,
+        )
+    )
+
+    assert session.inputs == [
+        "What is my remaining vehicle range?",
+    ]
+    assert tts_calls == [
+        "Your remaining estimated range is 280 km.",
+    ]
+
+    assert result.response == (
+        "Your remaining estimated range is 280 km."
+    )
+    assert result.audio is None
+    assert result.audio_available is False
+
+
+def test_tts_failure_preserves_vehicle_execution_metadata(
+    monkeypatch,
+):
+    fabric_result = {
+        "status": "succeeded",
+        "response": (
+            "The requested temperature change was proposed "
+            "but was not executed."
+        ),
+        "vehicle_executed": False,
+    }
+    session = FakeFabricSession(result=fabric_result)
+
+    def failing_synthesize(text, *, config=None):
+        raise TTSResponseError(
+            "Hosted TTS returned invalid audio."
+        )
+
+    monkeypatch.setattr(
+        voice_pipeline,
+        "synthesize_speech",
+        failing_synthesize,
+    )
+
+    result = run(
+        voice_pipeline.process_voice_transcript(
+            "Set the cabin temperature to 23 degrees.",
+            session=session,
+        )
+    )
+
+    assert session.inputs == [
+        "Set the cabin temperature to 23 degrees.",
+    ]
+
+    assert result.response == (
+        "The requested temperature change was proposed "
+        "but was not executed."
+    )
+    assert result.fabric_result["vehicle_executed"] is False
+    assert result.audio is None
+    assert result.audio_available is False

@@ -3431,3 +3431,134 @@ the completed Phase 4.4 integration validation.
 Next planned roadmap step:
 
 Phase 4.5 - Voice failure handling.
+
+
+### Phase 4.5 - Voice Failure Handling
+
+Status: Complete
+
+Phase 4.5 added deterministic failure handling around the completed
+Phase 4.4 voice pipeline while preserving the established Fabric,
+FastAPI, policy, and vehicle-execution trust boundaries.
+
+#### ASR Failure Boundary
+
+The live voice launcher now fails closed when microphone capture,
+hosted ASR, or transcript validation cannot produce usable input.
+
+ASR failure behavior:
+
+- no transcript is invented;
+- the driver-facing fallback asks for the request to be repeated;
+- no Fabric subprocess is started;
+- no vehicle tool activity occurs;
+- no TTS request occurs.
+
+The deterministic fallback message is:
+
+`I couldn't reliably hear that request. Please repeat it.`
+
+Silence and empty/unusable final transcripts use the same fail-closed
+boundary and do not cross into Fabric.
+
+#### TTS Failure Boundary
+
+The Phase 4 voice pipeline now preserves the authoritative Fabric
+response when hosted Magpie synthesis fails.
+
+`VoicePipelineResult` separates the authoritative text result from
+optional synthesized audio.
+
+On TTS request or response failure:
+
+- the Fabric response text is preserved;
+- `audio` is unavailable rather than fabricated;
+- the TTS error is retained for failure handling;
+- Fabric is not invoked a second time;
+- vehicle execution metadata is preserved unchanged;
+- a speech-output failure cannot cause duplicate vehicle activity.
+
+The authoritative vehicle/agent result therefore does not depend on
+successful speech synthesis.
+
+#### Fabric Failure Semantics
+
+Existing Phase 3 `FabricSession` timeout and runtime-error behavior
+remains authoritative.
+
+Phase 4 does not replace or reinterpret the established safe fallback
+responses and does not claim that a vehicle action executed because of
+a speech, Fabric, or TTS failure.
+
+#### Hosted ASR Confidence Observation
+
+A live hosted Nemotron streaming-ASR observation was performed to
+determine whether the selected API exposes a confidence signal suitable
+for deterministic low-confidence rejection.
+
+Observed final result:
+
+- spoken request: `What is my remaining vehicle range?`;
+- returned final transcript: `What is my remaining vehicle`;
+- alternative confidence: `1.0`;
+- result stability: `0.0`;
+- audio processed: approximately `3.36` seconds.
+
+Observed word confidence values included approximately:
+
+- `What`: `0.635`;
+- `is`: `0.482`;
+- `my`: `0.481`;
+- `remaining`: `0.614`;
+- `vehicle`: `0.737`.
+
+The observation demonstrated that the top-level confidence value is not
+a reliable discriminator for premature-final transcription in the
+current hosted streaming path: an incomplete transcript was reported
+with confidence `1.0`.
+
+Phase 4.5 therefore does not introduce an arbitrary confidence
+threshold. Usable input continues to rely on the deterministic final
+transcript/input-gate boundary, while ASR errors, silence, and unusable
+transcripts fail closed.
+
+Premature hosted-ASR finalization remains an observed limitation rather
+than being hidden behind an unsupported confidence heuristic.
+
+#### Phase 4.5 Failure Matrix
+
+The focused Phase 4.5 voice failure tests passed:
+
+`21 passed in 0.11s`
+
+The tested failure behavior includes:
+
+- silence does not reach Fabric;
+- empty/unusable ASR input does not reach Fabric;
+- ASR failure does not start the Fabric subprocess;
+- no fallback transcript is fabricated;
+- successful Fabric response text reaches TTS exactly once;
+- TTS request failure preserves authoritative Fabric response text;
+- invalid TTS response preserves authoritative Fabric response text;
+- TTS failure does not retry Fabric;
+- existing `vehicle_executed=false` metadata is preserved;
+- failure handling does not create duplicate or unauthorized vehicle
+  activity.
+
+#### Full Regression
+
+The complete project regression suite passed after the Phase 4.5
+failure-handling implementation:
+
+`415 passed, 1 warning in 0.87s`
+
+The single warning is the existing Starlette/FastAPI TestClient
+deprecation warning and is unrelated to the Phase 4.5 implementation.
+
+Phase 4.5 exit evidence:
+
+PASS - the voice pipeline fails closed before Fabric when usable speech
+input is unavailable, does not fabricate unheard transcript text,
+preserves authoritative Fabric text when TTS fails, does not rerun
+Fabric because speech output failed, and preserves the established
+vehicle safety and execution semantics.

@@ -18,7 +18,11 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from agent.fabric_session import FabricSession
 from speech.input_gate import require_voice_input
-from speech.tts import TTSConfig, synthesize_speech
+from speech.tts import (
+    TTSError,
+    TTSConfig,
+    synthesize_speech,
+)
 
 
 @dataclass(frozen=True)
@@ -27,8 +31,14 @@ class VoicePipelineResult:
 
     transcript: str
     response: str
-    audio: bytes
+    audio: bytes | None
     fabric_result: dict[str, Any]
+    tts_error: str | None = None
+
+    @property
+    def audio_available(self) -> bool:
+        """Return whether usable synthesized audio is available."""
+        return self.audio is not None
 
 
 async def process_voice_transcript(
@@ -62,16 +72,26 @@ async def process_voice_transcript(
             "FabricSession returned no usable response for TTS."
         )
 
-    audio = synthesize_speech(
-        response,
-        config=tts_config,
-    )
+    try:
+        audio = synthesize_speech(
+            response,
+            config=tts_config,
+        )
+    except TTSError as exc:
+        return VoicePipelineResult(
+            transcript=validated_transcript,
+            response=response,
+            audio=None,
+            fabric_result=fabric_result,
+            tts_error=str(exc),
+        )
 
     return VoicePipelineResult(
         transcript=validated_transcript,
         response=response,
         audio=audio,
         fabric_result=fabric_result,
+        tts_error=None,
     )
 
 
