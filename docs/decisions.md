@@ -727,3 +727,19 @@ Decision D10 governs Phase 4 voice development.
 Begin Phase 4 Step 4.0:
 
 voice environment, NVIDIA speech-interface, audio-format, authentication, and deterministic test-fixture preflight before writing Phase 4 speech integration code.
+
+### Decision D10 Outcome: Phase 4 Voice Loop Complete
+
+**Status:** Phase 4 complete under D10  
+**Recorded:** 16 December 2026
+
+D10 was implemented as specified: speech is an outer adapter around the unchanged Phase 3 FabricSession. Hosted Nemotron ASR Streaming (sdv-speech) produces a validated transcript; only transcript text crosses the process boundary to the sdv-fabric runner; the existing FabricSession and FastAPI/policy vehicle boundary produce the authoritative response text; hosted Magpie TTS (Magpie-Multilingual.EN-US.Aria, 22.05 kHz LINEAR_PCM) synthesizes it.
+
+Not introduced, consistent with D10: NAT, direct vehicle access from speech code, Pipecat/LiveKit, local Speech NIM deployment, local LLM inference. Barge-in remains a deferred stretch item.
+
+Evidence:
+- 4.5 failure handling (`fa98ab2`): ASR unavailable/empty/silence fail closed before Fabric; TTS failure preserves authoritative Fabric text without rerunning Fabric or vehicle tools.
+- 4.6 UC1–UC5 voice validation (`70aa603`): recorded-clip and microphone runs passed; only read routes called; no write route called; UC5 zero prohibited tool calls.
+- Phase 4 regression: 422 passed, 1 existing warning (Phase 3 baseline 349).
+
+Carried forward: hosted ASR/TTS latency and early-endpointing observations from Phase 4.6 feed the later latency-baseline phase; no latency threshold was set in Phase 4.

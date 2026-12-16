@@ -3612,3 +3612,19 @@ Observations:
 - Live mic clipping observed during recorded-clip runs; transcripts remained usable.
 
 Next: Phase 4.6 regression, commit, push; then Phase 4.7 Phase 4 regression/checkpoint.
+
+### Phase 4.7 — Phase 4 regression and checkpoint (COMPLETE)
+
+Regression (sdv-agent, full suite): 422 passed, 1 existing warning (Starlette/httpx deprecation, unchanged).
+
+Test-count change vs Phase 3 frozen baseline (349): +73, all deliberate Phase 4 voice tests; no Phase 0–3 tests removed.
+- 349 → 394 through Phase 4.3 (+45)
+- 394 → 422 across Phases 4.4–4.6 (+28), including tests/test_voice_use_cases.py (7)
+
+Phase 4 commits: 1ca47dc, 451d492 (4.2); 263effb (4.3); ecc26e8, 7072734 (4.4); fa98ab2 (4.5); 70aa603 (4.6).
+
+Decisions: D10 Outcome recorded in docs/decisions.md.
+
+Safety invariants preserved: model tool calls remain proposals; grounded reads via existing FastAPI service; safety-critical controls outside the tool set; no credentials or audio committed (all runtime audio under /tmp).
+
+Status: PHASE 4 COMPLETE.
