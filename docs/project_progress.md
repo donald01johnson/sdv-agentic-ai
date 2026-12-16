@@ -3628,3 +3628,15 @@ Decisions: D10 Outcome recorded in docs/decisions.md.
 Safety invariants preserved: model tool calls remain proposals; grounded reads via existing FastAPI service; safety-critical controls outside the tool set; no credentials or audio committed (all runtime audio under /tmp).
 
 Status: PHASE 4 COMPLETE.
+
+## Phase 5 — Local accelerated inference (Roadmap v2.3, committed a82ea4e)
+
+### Step 5.0 — Local inference preflight (COMPLETE)
+- Findings recorded in docs/env.md (Phase 5 Step 5.0 section).
+- GPU: RTX 5070 Ti Laptop, SM120, 12,227 MiB total / 11,758 MiB free; driver 580.196.07, CUDA 13.0; Docker 29.10.1 + NVIDIA Container Toolkit 1.20.2.
+- Lightning (30B-A3B) does not fit local VRAM; D5 must select a smaller supported Nemotron. Hosted Lightning remains reference.
+- Open for 5.1: TensorRT-LLM official SM120 support unconfirmed (validate empirically at 5.3); Edge-LLM x86 RTX target unconfirmed (affects 5.4).
+- Endpoint contract: model selectable via build_sdv_fabric_config(model=...); base_url is a constant; sole caller fabric_session.py:76. No code changed.
+- Regression: 422 passed, 1 existing warning.
+
+Next: Step 5.1 — D5 model/quantization feasibility and memory budget.
