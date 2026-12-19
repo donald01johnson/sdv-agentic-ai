@@ -792,3 +792,9 @@ Carried forward: hosted ASR/TTS latency and early-endpointing observations from 
 - Calibration: 24 generic texts (no V4.4 eval cases), 5 s; 516 enabled quantizers, 0 uncalibrated; peak GPU 8.69 GiB; fake-quant sanity reply "OK".
 - Output: ~/models/Nemotron-3.5-Bolt-E4B-FP8 (12 GiB on disk; outside Git); hf_quant_config quant_algo FP8, kv_cache_quant_algo null.
 - Serving risk: BF16 embeddings (embed_tokens_per_layer ~5.25 GiB + embed_tokens ~1.25 GiB) bring weights to ~11 GiB vs 11.5 GiB free VRAM; GPU placement under trtllm-serve to be verified before Step 5.3.
+
+#### Bolt FP8 serving result and fallback activation (19 December 2026)
+- trtllm-serve 1.4.0rc7, text-only config (vision/audio None), max_batch_size 1, max_seq_len 4096, free_gpu_memory_fraction 0.5, 127.0.0.1:8355.
+- Result: OOM during model weight loading (before KV cache/CUDA graphs). Free before load 11.10 GiB; 6.06 GiB allocated; failed to allocate 5.25 GiB (BF16 embed_tokens_per_layer). TRT-LLM keeps this table on GPU; no host-offload path in modeling_gemma4.py.
+- Conclusion: Bolt E4B FP8 does not fit the 12 GB RTX 5070 Ti Laptop GPU under TensorRT-LLM (weights alone ~11.3 GiB). Option A closed with measured evidence.
+- Fallback activated: Option B, NVIDIA Nemotron Nano 9B v2 NVFP4 on TensorRT-LLM, same acceptance margin.
