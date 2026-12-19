@@ -3648,3 +3648,4 @@ Next: Step 5.1 — D5 model/quantization feasibility and memory budget.
 - D5 Option A selected: Bolt E4B BF16 → ModelOpt FP8 → trtllm-serve; fallback Nemotron Nano 9B v2 NVFP4.
 - TensorRT-LLM 1.4.0rc7 container verified (SM120, Gemma 4, ModelOpt 0.47.1); GPU kernel test PASS: BF16 matmul on GPU: PASS FP8 scaled_mm on GPU: PASS RESULT: PASS 
 - Next: quantize Bolt BF16 to FP8 with ModelOpt inside the container (weights outside Git).
+- Bolt BF16 → FP8 quantization PASS (scripts/phase5/quantize_bolt_fp8.py; 0 uncalibrated; sanity "OK"); 12 GiB output in ~/models (not committed). Open: serving memory fit (BF16 embeddings).

@@ -785,3 +785,10 @@ Carried forward: hosted ASR/TTS latency and early-endpointing observations from 
 - CUDA forward-compatibility mode (CUDA 13.5 libs on driver 580.196.07): real GPU kernel test passed (see progress log).
 - TensorRT-LLM 1.2+ is PyTorch-backend only (trtllm-build removed): Step 5.3 serves the ModelOpt checkpoint directly with trtllm-serve; no separate engine build.
 - TensorRT-RTX 1.8 brings TensorRT Edge-LLM to RTX GPUs on Linux (Gemma 4, Nemotron 3.5; FP8/NVFP4): resolves the Step 5.0 open question; Step 5.4 is feasible on this laptop, to be confirmed at 5.4.
+
+#### Bolt FP8 quantization result (19 December 2026)
+- Script: scripts/phase5/quantize_bolt_fp8.py (ModelOpt 0.47.1, FP8_DEFAULT_CFG, algorithm max; container tensorrt-llm 1.4.0rc7).
+- Exclusions (BF16 kept): ModelOpt defaults (incl. lm_head, vision, all nn.Embedding) + audio_tower, embed_audio, per_layer*, and k_proj/v_proj of KV-shared layers 24–41.
+- Calibration: 24 generic texts (no V4.4 eval cases), 5 s; 516 enabled quantizers, 0 uncalibrated; peak GPU 8.69 GiB; fake-quant sanity reply "OK".
+- Output: ~/models/Nemotron-3.5-Bolt-E4B-FP8 (12 GiB on disk; outside Git); hf_quant_config quant_algo FP8, kv_cache_quant_algo null.
+- Serving risk: BF16 embeddings (embed_tokens_per_layer ~5.25 GiB + embed_tokens ~1.25 GiB) bring weights to ~11 GiB vs 11.5 GiB free VRAM; GPU placement under trtllm-serve to be verified before Step 5.3.
