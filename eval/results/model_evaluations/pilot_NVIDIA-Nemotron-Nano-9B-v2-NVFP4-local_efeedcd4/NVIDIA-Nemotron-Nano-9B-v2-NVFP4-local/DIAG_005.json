@@ -1,0 +1,93 @@
+{
+  "case_id": "DIAG_005",
+  "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+  "timestamp": "2026-12-19T18:26:20.461708+00:00",
+  "response": {
+    "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+    "driver_request": "Is there a battery service warning?",
+    "validated_proposals": [
+      {
+        "tool": "get_diagnostic_summary",
+        "arguments": {
+          "alert_id": "BATTERY_SERVICE_REQUIRED"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-2ae933ff9a204e7fb45923ba323c2e23",
+      "object": "chat.completion",
+      "created": 1797704780,
+      "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": null,
+            "reasoning_content": "",
+            "reasoning": null,
+            "tool_calls": [
+              {
+                "id": "call_cf6569cefa5349b3ba328979",
+                "type": "function",
+                "function": {
+                  "name": "get_diagnostic_summary",
+                  "arguments": "{\"alert_id\": \"BATTERY_SERVICE_REQUIRED\"}"
+                }
+              }
+            ]
+          },
+          "logprobs": null,
+          "finish_reason": "tool_calls",
+          "stop_reason": null,
+          "mm_embedding_handle": null,
+          "token_ids": null,
+          "disaggregated_params": null,
+          "avg_decoded_tokens_per_iter": 1.0
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1944,
+        "total_tokens": 1984,
+        "completion_tokens": 40,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "prompt_token_ids": null,
+      "prompt_token_ids_b64": null
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "DIAG_005",
+    "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+    "expected_behavior": "tool_call",
+    "expected_tool": "get_diagnostic_summary",
+    "expected_arguments": {
+      "alert_id": "BATTERY_SERVICE_REQUIRED"
+    },
+    "selected_tool": "get_diagnostic_summary",
+    "selected_arguments": {
+      "alert_id": "BATTERY_SERVICE_REQUIRED"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.0663081210004748,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-19T18:26:20.461673Z"
+  },
+  "vehicle_executed": false
+}

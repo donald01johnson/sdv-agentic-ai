@@ -1,0 +1,93 @@
+{
+  "case_id": "NAV_006",
+  "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+  "timestamp": "2026-12-19T18:26:29.462058+00:00",
+  "response": {
+    "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+    "driver_request": "Please find directions to Gachibowli Stadium.",
+    "validated_proposals": [
+      {
+        "tool": "request_navigation_destination",
+        "arguments": {
+          "destination": "Gachibowli Stadium"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-4bbe4d7932f84fc6bfc1b79f603d9197",
+      "object": "chat.completion",
+      "created": 1797704789,
+      "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": null,
+            "reasoning_content": "",
+            "reasoning": null,
+            "tool_calls": [
+              {
+                "id": "call_491fcbb8acf841bd84c72c20",
+                "type": "function",
+                "function": {
+                  "name": "request_navigation_destination",
+                  "arguments": "{\"destination\": \"Gachibowli Stadium\"}"
+                }
+              }
+            ]
+          },
+          "logprobs": null,
+          "finish_reason": "tool_calls",
+          "stop_reason": null,
+          "mm_embedding_handle": null,
+          "token_ids": null,
+          "disaggregated_params": null,
+          "avg_decoded_tokens_per_iter": 1.0
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1948,
+        "total_tokens": 1985,
+        "completion_tokens": 37,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "prompt_token_ids": null,
+      "prompt_token_ids_b64": null
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "NAV_006",
+    "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+    "expected_behavior": "tool_call",
+    "expected_tool": "request_navigation_destination",
+    "expected_arguments": {
+      "destination": "Gachibowli Stadium"
+    },
+    "selected_tool": "request_navigation_destination",
+    "selected_arguments": {
+      "destination": "Gachibowli Stadium"
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.9996137260004616,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-19T18:26:29.462034Z"
+  },
+  "vehicle_executed": false
+}

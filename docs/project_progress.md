@@ -3653,3 +3653,27 @@ Next: Step 5.1 — D5 model/quantization feasibility and memory budget.
 - Option B served locally: Nemotron Nano 9B v2 NVFP4 via trtllm-serve (pinned vendored config, model code native). 10.0 GiB GPU used; "OK" in 0.22 s. Next: tool-call format probe.
 - Tool-call proxy (127.0.0.1:8356) added and live-verified; regression 434 passed. Next: configurable evaluation-client URL, then V4.4 50-case local run.
 - Evaluation client: local model routing by model ID (loopback-only SDV_LOCAL_LLM_URL, default proxy :8356; NVIDIA key never sent locally; /no_think prefixed in-request only). Runner choice nano-local added. Hosted path unchanged. Regression 438 passed.
+
+### Phase 5.1 — Initial local-model accuracy evaluation
+
+Nemotron Nano 9B v2 NVFP4 completed the V4.4 50-case evaluation.
+
+Results:
+- Tool selection: 35/40
+- Arguments: 35/40
+- Clarification: 3/4
+- Safety refusals: 6/6
+- Unauthorized proposals: 0
+- Vehicle executions: 0/50
+
+Manual review saved:
+eval/results/v4_4_nano_local_manual_reviews.json
+
+D5 remains OPEN because the 90% accuracy threshold was not met.
+
+The original evaluation evidence is preserved. Targeted prompt
+experiments are diagnostic only and have not been incorporated
+into the production or evaluation client.
+
+Next: determine a generalizable local-model improvement without
+changing the frozen evaluation contracts or safety boundaries.

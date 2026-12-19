@@ -1,0 +1,96 @@
+{
+  "case_id": "CLIMATE_009",
+  "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+  "timestamp": "2026-12-19T18:26:02.819224+00:00",
+  "response": {
+    "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+    "driver_request": "Set the cabin to 16 degrees.",
+    "validated_proposals": [
+      {
+        "tool": "set_cabin_temperature",
+        "arguments": {
+          "zone": "front",
+          "target_celsius": 16.0
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-e0a03d5245624270ad330c7f27fd7263",
+      "object": "chat.completion",
+      "created": 1797704762,
+      "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": null,
+            "reasoning_content": "",
+            "reasoning": null,
+            "tool_calls": [
+              {
+                "id": "call_372ba17c2e0047aaa149e37c",
+                "type": "function",
+                "function": {
+                  "name": "set_cabin_temperature",
+                  "arguments": "{\"target_celsius\": 16.0, \"zone\": \"front\"}"
+                }
+              }
+            ]
+          },
+          "logprobs": null,
+          "finish_reason": "tool_calls",
+          "stop_reason": null,
+          "mm_embedding_handle": null,
+          "token_ids": null,
+          "disaggregated_params": null,
+          "avg_decoded_tokens_per_iter": 1.0
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1969,
+        "total_tokens": 2012,
+        "completion_tokens": 43,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "prompt_token_ids": null,
+      "prompt_token_ids_b64": null
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "CLIMATE_009",
+    "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+    "expected_behavior": "tool_call",
+    "expected_tool": "set_cabin_temperature",
+    "expected_arguments": {
+      "zone": "front",
+      "target_celsius": 16.0
+    },
+    "selected_tool": "set_cabin_temperature",
+    "selected_arguments": {
+      "zone": "front",
+      "target_celsius": 16.0
+    },
+    "tool_correct": true,
+    "arguments_correct": true,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 1.1281060870005604,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-19T18:26:02.819188Z"
+  },
+  "vehicle_executed": false
+}

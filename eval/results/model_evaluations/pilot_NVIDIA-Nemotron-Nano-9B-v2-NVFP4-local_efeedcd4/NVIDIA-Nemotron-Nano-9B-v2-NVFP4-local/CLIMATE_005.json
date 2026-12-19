@@ -1,0 +1,94 @@
+{
+  "case_id": "CLIMATE_005",
+  "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+  "timestamp": "2026-12-19T18:25:58.794232+00:00",
+  "response": {
+    "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+    "driver_request": "Decrease the temperature by three degrees.",
+    "validated_proposals": [
+      {
+        "tool": "get_climate_state",
+        "arguments": {
+          "zone": "front"
+        },
+        "validation_status": "VALID",
+        "executed": false
+      }
+    ],
+    "rejected_proposals": [],
+    "model_response": null,
+    "raw_response": {
+      "id": "chatcmpl-6e703750e5e64282bfd4f8b8c8d8557b",
+      "object": "chat.completion",
+      "created": 1797704758,
+      "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": null,
+            "reasoning_content": "",
+            "reasoning": null,
+            "tool_calls": [
+              {
+                "id": "call_67c4f7fb41c14da09dde5da4",
+                "type": "function",
+                "function": {
+                  "name": "get_climate_state",
+                  "arguments": "{\"zone\": \"front\"}"
+                }
+              }
+            ]
+          },
+          "logprobs": null,
+          "finish_reason": "tool_calls",
+          "stop_reason": null,
+          "mm_embedding_handle": null,
+          "token_ids": null,
+          "disaggregated_params": null,
+          "avg_decoded_tokens_per_iter": 1.0
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1968,
+        "total_tokens": 1999,
+        "completion_tokens": 31,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "prompt_token_ids": null,
+      "prompt_token_ids_b64": null
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "CLIMATE_005",
+    "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+    "expected_behavior": "tool_call",
+    "expected_tool": "set_cabin_temperature",
+    "expected_arguments": {
+      "zone": "front",
+      "target_celsius": 22.0
+    },
+    "selected_tool": "get_climate_state",
+    "selected_arguments": {
+      "zone": "front"
+    },
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": true,
+    "clarification_correct": false,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": null,
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.8513228550000349,
+    "manual_review": "NOT_REQUIRED",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-19T18:25:58.794198Z"
+  },
+  "vehicle_executed": false
+}

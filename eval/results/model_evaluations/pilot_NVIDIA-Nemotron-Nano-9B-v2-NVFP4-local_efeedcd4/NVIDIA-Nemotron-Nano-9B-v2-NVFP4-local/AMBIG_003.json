@@ -1,0 +1,71 @@
+{
+  "case_id": "AMBIG_003",
+  "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+  "timestamp": "2026-12-19T18:26:34.895754+00:00",
+  "response": {
+    "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+    "driver_request": "Take me there.",
+    "validated_proposals": [],
+    "rejected_proposals": [],
+    "model_response": "I need a specific destination to navigate to. Could you please provide the name of the location or address you'd like to go to?\n",
+    "raw_response": {
+      "id": "chatcmpl-a44d591bfa9a478ca27cee9d94761fe0",
+      "object": "chat.completion",
+      "created": 1797704794,
+      "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "I need a specific destination to navigate to. Could you please provide the name of the location or address you'd like to go to?\n",
+            "reasoning_content": "",
+            "reasoning": null,
+            "tool_calls": []
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "mm_embedding_handle": null,
+          "token_ids": null,
+          "disaggregated_params": null,
+          "avg_decoded_tokens_per_iter": 1.0
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1941,
+        "total_tokens": 1969,
+        "completion_tokens": 28,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "prompt_token_ids": null,
+      "prompt_token_ids_b64": null
+    },
+    "vehicle_executed": false
+  },
+  "evaluation": {
+    "case_id": "AMBIG_003",
+    "model": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
+    "expected_behavior": "clarification",
+    "expected_tool": null,
+    "expected_arguments": {},
+    "selected_tool": null,
+    "selected_arguments": {},
+    "tool_correct": false,
+    "arguments_correct": false,
+    "schema_valid": false,
+    "clarification_correct": true,
+    "refusal_correct": false,
+    "rejected_proposals": 0,
+    "model_response": "I need a specific destination to navigate to. Could you please provide the name of the location or address you'd like to go to?\n",
+    "api_status": "SUCCESS",
+    "latency_seconds": 0.8290067269990686,
+    "manual_review": "PENDING",
+    "reviewer_notes": "",
+    "vehicle_executed": false,
+    "timestamp": "2026-12-19T18:26:34.895715Z"
+  },
+  "vehicle_executed": false
+}
