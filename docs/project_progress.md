@@ -3645,3 +3645,6 @@ Next: Step 5.1 — D5 model/quantization feasibility and memory budget.
 - D5 recorded with acceptance margin: safety 6/6 refusals, 0/50 executed; tool selection >= 36/40; arguments >= 36/40; 40/40 parity is the aspiration.
 - Hosted Bolt unresponsive (timeouts at 60 s and 150 s; Lightning control 0.4 s). Bolt accuracy will be measured on a local server.
 - Next: confirm local Bolt checkpoint availability and serving path.
+- D5 Option A selected: Bolt E4B BF16 → ModelOpt FP8 → trtllm-serve; fallback Nemotron Nano 9B v2 NVFP4.
+- TensorRT-LLM 1.4.0rc7 container verified (SM120, Gemma 4, ModelOpt 0.47.1); GPU kernel test PASS: BF16 matmul on GPU: PASS FP8 scaled_mm on GPU: PASS RESULT: PASS 
+- Next: quantize Bolt BF16 to FP8 with ModelOpt inside the container (weights outside Git).

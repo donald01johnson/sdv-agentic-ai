@@ -772,3 +772,16 @@ Carried forward: hosted ASR/TTS latency and early-endpointing observations from 
 - Client timeout is `httpx.Client(timeout=120.0)` in `agent/nemotron_client.py` (unchanged).
 - Decision: do not block D5 on hosted Bolt. Bolt V4.4 accuracy will be measured against a local server, using the same 50 cases, rubric and margin. This requires a configurable evaluation-client URL (code change to be specified at that step).
 - No vehicle commands executed; the evaluation runner is proposal-only.
+
+#### Engine/model choice (19 December 2026)
+- Selected (Option A): nvidia/Nemotron-3.5-Bolt-E4B-BF16 (public, ungated; Gemma4ForConditionalGeneration; 15.99 GB BF16) quantized to FP8 with NVIDIA Model Optimizer (ModelOpt) and served by TensorRT-LLM `trtllm-serve` on 127.0.0.1.
+- Reason: BF16 (15.99 GB) exceeds 11,758 MiB free VRAM. No official FP8/NVFP4 Bolt checkpoint exists for TensorRT-LLM; NVIDIA's official Bolt release is a Q4_K_M GGUF for llama.cpp, which does not meet the TensorRT engine requirement.
+- Fallback (Option B): NVIDIA-Nemotron-Nano-9B-v2 NVFP4 (official pre-quantized, ~6 GB) on TensorRT-LLM, if Bolt FP8 quantization or SM120 serving fails.
+- Open risks: ModelOpt Gemma 4 support; RAM/CPU offload during quantization (30 GiB system RAM); official TensorRT-LLM SM120 support.
+
+#### Container evidence (19 December 2026)
+- Image pinned: nvcr.io/nvidia/tensorrt-llm/release:1.4.0rc7 (digest sha256:6499a216…a466e; NVIDIA release 26.11; 55.7 GB on disk).
+- Verified in container: GPU visible (RTX 5070 Ti Laptop, CC 12.0, 11,758 MiB free); PyTorch 2.15 / CUDA 13.5 with sm_120; tensorrt_llm 1.4.0rc7 has native Gemma4ForConditionalGeneration (modeling_gemma4.py, architecture allowlist); ModelOpt 0.47.1.
+- CUDA forward-compatibility mode (CUDA 13.5 libs on driver 580.196.07): real GPU kernel test passed (see progress log).
+- TensorRT-LLM 1.2+ is PyTorch-backend only (trtllm-build removed): Step 5.3 serves the ModelOpt checkpoint directly with trtllm-serve; no separate engine build.
+- TensorRT-RTX 1.8 brings TensorRT Edge-LLM to RTX GPUs on Linux (Gemma 4, Nemotron 3.5; FP8/NVFP4): resolves the Step 5.0 open question; Step 5.4 is feasible on this laptop, to be confirmed at 5.4.
