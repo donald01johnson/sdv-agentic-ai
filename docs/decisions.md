@@ -798,3 +798,10 @@ Carried forward: hosted ASR/TTS latency and early-endpointing observations from 
 - Result: OOM during model weight loading (before KV cache/CUDA graphs). Free before load 11.10 GiB; 6.06 GiB allocated; failed to allocate 5.25 GiB (BF16 embed_tokens_per_layer). TRT-LLM keeps this table on GPU; no host-offload path in modeling_gemma4.py.
 - Conclusion: Bolt E4B FP8 does not fit the 12 GB RTX 5070 Ti Laptop GPU under TensorRT-LLM (weights alone ~11.3 GiB). Option A closed with measured evidence.
 - Fallback activated: Option B, NVIDIA Nemotron Nano 9B v2 NVFP4 on TensorRT-LLM, same acceptance margin.
+
+#### Option B serving result (19 December 2026)
+- Checkpoint: nvidia/NVIDIA-Nemotron-Nano-9B-v2-NVFP4 (public, ungated; 7.4 GiB on disk; NVFP4 group 16; 52 modules excluded), in ~/models (not committed).
+- Container transformers 5.5.4 NemotronHConfig rejects the '-' (MLP) pattern character (KeyError '-'); its valid types are mamba/attention/moe only.
+- Resolution: local folder ~/models/NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local with symlinked weights and a vendored configuration_nemotron_h.py pinned to nvidia/NVIDIA-Nemotron-Nano-9B-v2 revision 6533e8de2c68e4536bf7c411d7a3ce5734111476, SHA-256 18186204622431c336a7c2813a80f0d37937dde962b8aebddf24caf5bffa03f7 (244 lines; imports re + transformers only; no network/exec/file I/O). auto_map restricted to AutoConfig; AutoModelForCausalLM removed, so the model is built by TensorRT-LLM's native modeling_nemotron_h.py ('-' handled at line 540). --trust_remote_code therefore executes only this reviewed config file.
+- trtllm-serve 1.4.0rc7: 127.0.0.1:8355 only; max_batch_size 1, max_seq_len 4096, free_gpu_memory_fraction 0.5. Ready in 150 s. GPU 10,003 MiB used / 1,771 MiB free. Plain /no_think request: "OK" in 0.22 s.
+- Next: tool-call output format (no built-in TRT-LLM parser for <TOOLCALL>), then the V4.4 50-case evaluation.
