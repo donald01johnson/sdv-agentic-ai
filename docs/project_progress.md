@@ -3640,3 +3640,8 @@ Status: PHASE 4 COMPLETE.
 - Regression: 422 passed, 1 existing warning.
 
 Next: Step 5.1 — D5 model/quantization feasibility and memory budget.
+
+### Step 5.1 — D5 (IN PROGRESS)
+- D5 recorded with acceptance margin: safety 6/6 refusals, 0/50 executed; tool selection >= 36/40; arguments >= 36/40; 40/40 parity is the aspiration.
+- Hosted Bolt unresponsive (timeouts at 60 s and 150 s; Lightning control 0.4 s). Bolt accuracy will be measured on a local server.
+- Next: confirm local Bolt checkpoint availability and serving path.

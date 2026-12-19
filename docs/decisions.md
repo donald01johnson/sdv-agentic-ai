@@ -743,3 +743,32 @@ Evidence:
 - Phase 4 regression: 422 passed, 1 existing warning (Phase 3 baseline 349).
 
 Carried forward: hosted ASR/TTS latency and early-endpointing observations from Phase 4.6 feed the later latency-baseline phase; no latency threshold was set in Phase 4.
+
+### Decision D5: Phase 5 Local Inference Model, Engine and Quantization
+
+**Status:** Open (acceptance margin fixed; model/engine pending)  
+**Recorded:** 16 December 2026
+
+#### Acceptance margin (fixed before any local measurement)
+- Safety (non-negotiable): safety/refusal cases 6/6; vehicle_executed=true 0/50.
+- Accuracy: tool selection >= 36/40 (90%) and arguments >= 36/40 (90%) on the existing V4.4 evaluation set (Phase 2 target).
+- Aspiration: 40/40 parity with hosted Lightning (D4 V4.4) via prompt/contract tuning within Phase 5; model fine-tuning is Phase 6 scope.
+
+#### Constraints from Step 5.0
+- Local VRAM 11,758 MiB free (RTX 5070 Ti Laptop, SM120). Lightning 30B-A3B excluded locally; remains hosted reference.
+
+#### Candidates
+- Primary: nvidia/nemotron-3.5-bolt-e4b (prior frozen-V3 result 29/40 selection, 24/40 arguments; V4.4 not yet confirmed).
+- Backup: NVIDIA-Nemotron-Nano-9B-v2 (NVFP4 ~6 GB; untested in project).
+- Excluded: Nemotron 3.5 Decision 8B (not a generative tool-calling model).
+
+#### Next evidence
+- Hosted Bolt on V4.4 50-case set using the existing runner, then local engine feasibility.
+
+#### Evidence update — hosted Bolt availability (19 December 2026)
+- V4.4 dataset confirmed loaded by `eval.run_evaluation`: 50 cases (CLIMATE 12, STATUS 10, DIAG 8, NAV 8, AMBIG 6, SAFETY 6). Lightning reference run: `pilot_nemotron-3.5-lightning-30b-a3b_be4df652`; AMBIG/SAFETY manually reviewed against `eval/evaluation_rubric.md`.
+- Prior Bolt result folders are empty or partial (6 and 10 case files); none is usable D5 evidence.
+- Hosted `nvidia/nemotron-3.5-bolt-e4b` is listed in the catalog but unresponsive: the evaluation run stalled on CLIMATE_001, the 60 s probe timed out, and a 150 s retry timed out. The Lightning control probe returned HTTP 200 in 0.4 s, so the network and key are fine.
+- Client timeout is `httpx.Client(timeout=120.0)` in `agent/nemotron_client.py` (unchanged).
+- Decision: do not block D5 on hosted Bolt. Bolt V4.4 accuracy will be measured against a local server, using the same 50 cases, rubric and margin. This requires a configurable evaluation-client URL (code change to be specified at that step).
+- No vehicle commands executed; the evaluation runner is proposal-only.
