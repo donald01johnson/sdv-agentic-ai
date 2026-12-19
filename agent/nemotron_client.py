@@ -27,6 +27,25 @@ API_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
 
 DEFAULT_MODEL = "nvidia/nemotron-3.5-bolt-e4b"
 
+# Phase 5 (D5): local OpenAI-compatible endpoint (trtllm-serve behind the
+# loopback tool-call proxy). Local requests never carry NVIDIA_API_KEY.
+LOCAL_MODELS = frozenset({"NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local"})
+LOCAL_LLM_URL_ENV = "SDV_LOCAL_LLM_URL"
+DEFAULT_LOCAL_LLM_URL = "http://127.0.0.1:8356/v1/chat/completions"
+LOCAL_THINKING_DIRECTIVE = "/no_think"
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+
+
+def local_llm_url() -> str:
+    """Return the local endpoint URL; reject any non-loopback host."""
+    url = os.environ.get(LOCAL_LLM_URL_ENV, DEFAULT_LOCAL_LLM_URL)
+    host = httpx.URL(url).host
+    if host not in _LOOPBACK_HOSTS:
+        raise ValueError(
+            f"{LOCAL_LLM_URL_ENV} must be a loopback URL, got host {host!r}"
+        )
+    return url
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 SYSTEM_PROMPT_PATH = (
@@ -109,9 +128,10 @@ def generate_tool_proposals(
     This function does not invoke the vehicle API.
     """
 
-    api_key = os.environ.get("NVIDIA_API_KEY")
+    local = model in LOCAL_MODELS
+    api_key = None if local else os.environ.get("NVIDIA_API_KEY")
 
-    if not api_key:
+    if not local and not api_key:
         raise RuntimeError(
             "NVIDIA_API_KEY is not configured."
         )
@@ -128,6 +148,9 @@ def generate_tool_proposals(
             "\n\nCURRENT SIMULATED VEHICLE CONTEXT:\n"
             + context
         )
+
+    if local:
+        system_prompt = LOCAL_THINKING_DIRECTIVE + "\n" + system_prompt
 
     payload = {
         "model": model,
@@ -149,13 +172,15 @@ def generate_tool_proposals(
     }
 
     headers = {
-        "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
 
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+
     with httpx.Client(timeout=120.0) as client:
         response = client.post(
-            API_URL,
+            local_llm_url() if local else API_URL,
             headers=headers,
             json=payload,
         )

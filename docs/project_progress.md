@@ -3652,3 +3652,4 @@ Next: Step 5.1 — D5 model/quantization feasibility and memory budget.
 - Bolt FP8 trtllm-serve: OOM at weight load (5.25 GiB BF16 per-layer embedding on GPU). D5 switched to Option B: Nemotron Nano 9B v2 NVFP4.
 - Option B served locally: Nemotron Nano 9B v2 NVFP4 via trtllm-serve (pinned vendored config, model code native). 10.0 GiB GPU used; "OK" in 0.22 s. Next: tool-call format probe.
 - Tool-call proxy (127.0.0.1:8356) added and live-verified; regression 434 passed. Next: configurable evaluation-client URL, then V4.4 50-case local run.
+- Evaluation client: local model routing by model ID (loopback-only SDV_LOCAL_LLM_URL, default proxy :8356; NVIDIA key never sent locally; /no_think prefixed in-request only). Runner choice nano-local added. Hosted path unchanged. Regression 438 passed.

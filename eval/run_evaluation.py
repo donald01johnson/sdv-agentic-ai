@@ -30,6 +30,7 @@ from eval.evidence_writer import create_run_directory
 SUPPORTED_MODELS = {
     "bolt": "nvidia/nemotron-3.5-bolt-e4b",
     "lightning": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "nano-local": "NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local",
 }
 
 
