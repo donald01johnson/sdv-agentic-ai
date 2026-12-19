@@ -805,3 +805,9 @@ Carried forward: hosted ASR/TTS latency and early-endpointing observations from 
 - Resolution: local folder ~/models/NVIDIA-Nemotron-Nano-9B-v2-NVFP4-local with symlinked weights and a vendored configuration_nemotron_h.py pinned to nvidia/NVIDIA-Nemotron-Nano-9B-v2 revision 6533e8de2c68e4536bf7c411d7a3ce5734111476, SHA-256 18186204622431c336a7c2813a80f0d37937dde962b8aebddf24caf5bffa03f7 (244 lines; imports re + transformers only; no network/exec/file I/O). auto_map restricted to AutoConfig; AutoModelForCausalLM removed, so the model is built by TensorRT-LLM's native modeling_nemotron_h.py ('-' handled at line 540). --trust_remote_code therefore executes only this reviewed config file.
 - trtllm-serve 1.4.0rc7: 127.0.0.1:8355 only; max_batch_size 1, max_seq_len 4096, free_gpu_memory_fraction 0.5. Ready in 150 s. GPU 10,003 MiB used / 1,771 MiB free. Plain /no_think request: "OK" in 0.22 s.
 - Next: tool-call output format (no built-in TRT-LLM parser for <TOOLCALL>), then the V4.4 50-case evaluation.
+
+#### Tool-call format adapter (19 December 2026)
+- Nemotron Nano 9B v2 emits tool calls as '<TOOLCALL>[{"name":..,"arguments":{..}}]</TOOLCALL>' in content; trtllm-serve 1.4.0rc7 has no matching parser (nemotron_h not mapped; repo parser is a vLLM plugin; custom hooks are prototype).
+- Added inference/nemotron_toolcall.py + inference/toolcall_proxy.py: loopback-only OpenAI-compatible proxy (127.0.0.1:8356 -> 127.0.0.1:8355) that only rewrites <TOOLCALL> text into tool_calls. Never invents, renames or filters calls; malformed blocks stay as content (fail closed); streaming rejected. Tool schemas, policy and vehicle boundaries unchanged.
+- Tests: tests/test_nemotron_toolcall.py 12 passed; regression 434 passed, 1 existing warning.
+- Live probe through proxy: get_climate_state returned as tool_calls; plain chat returned no tool_calls (no fabrication).
